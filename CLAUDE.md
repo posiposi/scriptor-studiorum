@@ -90,6 +90,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - TDD で進める。失敗するテストを先に書き、テストコードはテーブル駆動にする。
 - インフラは Terraform で管理し、Cloudflare での公開を想定する。コストを優先し、リソースは最低限にする。
 
+## ブランチの命名規則
+
+開発ブランチ名は `issue-{GitHub の Issue 番号}` で始めて Issue の名称を簡潔に続ける。
+
+- 形式: `issue-{番号}-{簡潔な名称}`（名称は英小文字のケバブケース）
+- 例: Issue #2「プロジェクト用Readmeを記載する」は `issue-2-readme`
+
 ## 句読点の扱い
 
 コードコメント、プルリクエスト、ドキュメントなどプロジェクト全体の文章に適用する。
