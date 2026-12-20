@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 名称: scriptor-studiorum
 - 目的: 自身の学習内容を記録・振り返り（確認）できる Web アプリケーション。
-- 詳細な要件は別途作成予定。要件が未確定の機能は推測で実装せず、ユーザーに確認すること。
+- 要件は `docs/requirements.md` を参照する。「未決定」と記された項目は推測で実装せず、ユーザーに確認すること。
 - 個人開発であり、Laravel for Go のキャッチアップも兼ねている。
 - 設計方針: 画面とデータのやり取りは Inertia（ハンドラから props を渡す）だけで実装するのを基本とする。`routes/api.go` の JSON API や、React から `fetch` で API を呼ぶ構成は、ユーザーから明示的に要望があった場合のみ採用する。
 - 技術スタック: Laravel for Go（`go.laravel.com` v0.3.0, Go 1.27）+ Inertia v3 + React 19 + TypeScript + Tailwind CSS v4（ビルドは Vite Plus `vp`）。
@@ -49,6 +49,46 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Web ミドルウェアでセッション認証 `auth.Session[models.User]` を適用済み。
 - テストは `tests.New(t)` で生成するクライアントを使用。キャッシュ・セッション・キュー等はメモリ／同期ドライバに差し替えられるが、`laraveltest.RefreshDatabase` を使うため **DB への接続が必要**（`DATABASE_URL`）。
 
+## 実装規約
+
+以下は `AGENTS.md` やスキルの記述と食い違う場合に優先する。
+
+- DDD で設計、実装する。層の分け方は `docs/requirements.md` を参照する。
+- リポジトリ層は採用するが、メソッドと interface はユースケースで必要になったものだけを作る。全エンティティ共通の汎用リポジトリは作らない。
+- スキルが案内する `actions/` と `support/` は使わず、ユースケースは `usecase/`、値オブジェクトは `domain/` に置く。ハンドラからモデルを直接操作しない。
+- interface は実装側ではなく、利用する側のファイルで定義する。
+- 1つの interface の責務は最低限にする。
+  - 利用する側が実際に呼ぶメソッドだけを持たせ、使わないメソッドの実装やモックを強制しない。
+  - 責務が複数になる場合は、責務ごとの小さな interface に分ける。
+
+  ```go
+  // 悪い例: 登録しかしないユースケースに、使わないメソッドまで要求する
+  type CategoryRepository interface {
+  	Save(ctx context.Context, category study.Category) error
+  	Delete(ctx context.Context, id study.CategoryID) error
+  	List(ctx context.Context, userID study.UserID) ([]study.Category, error)
+  }
+
+  type CreateCategory struct {
+  	categories CategoryRepository
+  }
+  ```
+
+  ```go
+  // 良い例: usecase/create_category.go に、登録で呼ぶメソッドだけを定義する
+  type categorySaver interface {
+  	Save(ctx context.Context, category study.Category) error
+  }
+
+  type CreateCategory struct {
+  	categories categorySaver
+  }
+  ```
+
+- [Google Go Style Guide](https://google.github.io/styleguide/go/) に従う。ただし同ガイドが求める公開名への doc comment は、下記のコメント規約を優先して付けない。
+- TDD で進める。失敗するテストを先に書き、テストコードはテーブル駆動にする。
+- インフラは Terraform で管理し、Cloudflare での公開を想定する。コストを優先し、リソースは最低限にする。
+
 ## 注意点
 
 - DB ドライバは MySQL（`bootstrap/app.go` で `mysql.Driver` を登録、`.env` の `DATABASE_URL` も `mysql://`）。一方 `.env.example` はテンプレートのまま `postgres://` になっているため、参照する際は混同しないこと。
@@ -61,3 +101,4 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - コメントするかどうかの判断はそのコードからは実装背景が分からない場合のみ記載する
   - コメントする場合にも冗長なものではなく、端的に実装背景を説明すること
   - 実装背景についてもコードを読めば判断できるような単純なものはコメント記載しないこと
+- コメントに過剰な句読点を付けないこと
