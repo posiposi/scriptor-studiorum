@@ -90,6 +90,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - TDD で進める。失敗するテストを先に書き、テストコードはテーブル駆動にする。
 - インフラは Terraform で管理し、Cloudflare での公開を想定する。コストを優先し、リソースは最低限にする。
 
+## 句読点の扱い
+
+コードコメント、プルリクエスト、ドキュメントなどプロジェクト全体の文章に適用する。
+
+- 不要な読点を打たない。列挙の区切りや読み違いを防ぐ箇所にだけ使う。
+- 「〜では」「〜は」の直後に機械的に読点を付けない。
+  - 悪い例: 初期リリースでは、次の機能を予定しています。
+  - 良い例: 初期リリースでは次の機能を予定しています。
+
 ## 注意点
 
 - DB ドライバは MySQL（`bootstrap/app.go` で `mysql.Driver` を登録、`.env` の `DATABASE_URL` も `mysql://`）。一方 `.env.example` はテンプレートのまま `postgres://` になっているため、参照する際は混同しないこと。
@@ -102,4 +111,3 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - コメントするかどうかの判断はそのコードからは実装背景が分からない場合のみ記載する
   - コメントする場合にも冗長なものではなく、端的に実装背景を説明すること
   - 実装背景についてもコードを読めば判断できるような単純なものはコメント記載しないこと
-- コメントに過剰な句読点を付けないこと
