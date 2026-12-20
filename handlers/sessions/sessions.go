@@ -1,6 +1,7 @@
 package sessions
 
 import (
+	"context"
 	"errors"
 
 	"go.laravel.com/auth"
@@ -11,10 +12,11 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/domain/account"
 	"app/models"
 )
 
-var failedLoginLimit = rate.PerMinute(5)
+var loginLimit = rate.PerMinute(5)
 
 type Login struct {
 	Email    string `json:"email" transform:"lowercase"`
@@ -25,10 +27,18 @@ func (f *Login) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Email,
 			rule.Required.Message("メールアドレスを入力してください"),
-			rule.Email.Message("メールアドレスの形式で入力してください"),
+			rule.Func(validEmail),
 		),
 		rule.Field(&f.Password, rule.Required.Message("パスワードを入力してください")),
 	)
+}
+
+func validEmail(_ context.Context, field validation.Field) error {
+	if _, err := account.NewEmail(field.String()); err != nil {
+		return field.Fail(err.Error())
+	}
+
+	return nil
 }
 
 func Create(r *web.Request) *web.Response {
@@ -44,7 +54,7 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	limitKey := "login:" + form.Email + "|" + r.IP()
-	if _, err := rate.Check(r, limitKey, failedLoginLimit); err != nil {
+	if _, err := rate.Attempt(r, limitKey, loginLimit); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
 			return web.Fail(tooMany.On("email", "ログインの試行回数が多すぎます。:seconds 秒後にもう一度お試しください"))
 		}
@@ -57,10 +67,6 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if user == nil {
-		if err := rate.Hit(r, limitKey, failedLoginLimit); err != nil {
-			return web.Fail(err)
-		}
-
 		return web.Invalid("email", "メールアドレスまたはパスワードが正しくありません")
 	}
 

@@ -47,6 +47,9 @@ func TestNewEmail(t *testing.T) {
 		{name: "前後の空白を取り除く", input: " learner@example.com ", want: "learner@example.com"},
 		{name: "空", input: "", wantErr: account.ErrInvalidEmail},
 		{name: "アットマークがない", input: "learner", wantErr: account.ErrInvalidEmail},
+		{name: "アクセント記号付きの文字", input: "lëarner@example.com", wantErr: account.ErrInvalidEmail},
+		{name: "ドメインに全角文字", input: "learner@例え.jp", wantErr: account.ErrInvalidEmail},
+		{name: "制御文字", input: "lea\x01rner@example.com", wantErr: account.ErrInvalidEmail},
 		{name: "表示名付き", input: "Learner <learner@example.com>", wantErr: account.ErrInvalidEmail},
 		{name: "長すぎる", input: strings.Repeat("a", 244) + "@example.com", wantErr: account.ErrInvalidEmail},
 	}

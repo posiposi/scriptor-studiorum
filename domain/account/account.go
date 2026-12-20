@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/mail"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -57,7 +58,7 @@ type Email struct {
 func NewEmail(s string) (Email, error) {
 	s = strings.ToLower(strings.TrimSpace(s))
 	address, err := mail.ParseAddress(s)
-	if err != nil || address.Address != s || utf8.RuneCountInString(s) > maxEmailLength {
+	if err != nil || address.Address != s || !isASCII(s) || utf8.RuneCountInString(s) > maxEmailLength {
 		return Email{}, ErrInvalidEmail
 	}
 
@@ -66,6 +67,11 @@ func NewEmail(s string) (Email, error) {
 
 func (e Email) String() string {
 	return e.value
+}
+
+// DB の照合順序がアクセント記号を区別せず別表記が同じ利用者に一致するため ASCII に限る
+func isASCII(s string) bool {
+	return !strings.ContainsFunc(s, func(r rune) bool { return r > unicode.MaxASCII })
 }
 
 type Password struct {

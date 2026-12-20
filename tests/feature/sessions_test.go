@@ -2,8 +2,13 @@ package feature_test
 
 import (
 	"net/url"
+	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
+
+	"go.laravel.com/laraveltest"
 
 	"app/database/factories"
 	"app/models"
@@ -43,6 +48,12 @@ func TestLogin(t *testing.T) {
 			email:      "unknown@example.com",
 			password:   "password",
 			wantErrors: map[string]string{"email": "メールアドレスまたはパスワードが正しくありません"},
+		},
+		{
+			name:       "アクセント記号だけが違うメールアドレス",
+			email:      "lëarner@example.com",
+			password:   "password",
+			wantErrors: map[string]string{"email": "メールアドレスの形式で入力してください"},
 		},
 		{
 			name:       "メールアドレスの形式が不正",
@@ -116,6 +127,36 @@ func TestLoginThrottling(t *testing.T) {
 
 			res.AssertGuest().AssertInvalidMessage("email", "ログインの試行回数が多すぎます")
 		})
+	}
+}
+
+func TestLoginThrottlingConcurrentRequests(t *testing.T) {
+	const (
+		requests = 20
+		limit    = 5
+	)
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	form := url.Values{"email": {user.Email}, "password": {"wrong-password"}}
+
+	browsers := make([]*laraveltest.Client, requests)
+	for i := range browsers {
+		browsers[i] = client.NewBrowser().WithHeader("Accept", "application/json")
+	}
+
+	var checked atomic.Int64
+	var wg sync.WaitGroup
+	for _, browser := range browsers {
+		wg.Go(func() {
+			if strings.Contains(browser.Post("/login", form).Body, "メールアドレスまたはパスワードが正しくありません") {
+				checked.Add(1)
+			}
+		})
+	}
+	wg.Wait()
+
+	if got := checked.Load(); got != limit {
+		t.Errorf("照合されたパスワードの数 = %d, want %d", got, limit)
 	}
 }
 

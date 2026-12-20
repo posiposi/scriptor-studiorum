@@ -35,7 +35,7 @@ func (*CreateUser) Run(ctx context.Context, c *console.Console) error {
 		return err
 	}
 
-	password, err := c.Secret(ctx, "パスワード", console.Validate(func(s string) error {
+	password, err := c.Secret(ctx, "パスワード", console.Hint("前後の空白は取り除かれます"), console.Validate(func(s string) error {
 		_, err := account.NewPassword(s)
 		return err
 	}))
