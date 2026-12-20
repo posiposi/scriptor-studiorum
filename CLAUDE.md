@@ -22,6 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 起動 / 停止: `docker compose up -d` / `docker compose down`（`docker/app/` を変更したら `up -d --build`）
 - ログ: `docker compose logs -f app`
 - マイグレーション: `docker compose exec app go run . migrate`
+- 利用者の作成: `docker compose exec app go run . user:create`（対話形式）
 - テスト: `docker compose exec app go test ./...`
 
 構成:
