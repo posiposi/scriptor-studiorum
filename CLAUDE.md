@@ -22,6 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 起動 / 停止: `docker compose up -d` / `docker compose down`（`docker/app/` を変更したら `up -d --build`）
 - ログ: `docker compose logs -f app`
 - マイグレーション: `docker compose exec app go run . migrate`
+- 利用者の作成: `docker compose exec app go run . user:create`（対話形式）
 - テスト: `docker compose exec app go test ./...`
 
 構成:
@@ -38,7 +39,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 開発サーバー一式（Go サーバー + キューワーカー + Vite）: `npm run dev`（Docker では `app` コンテナの起動時に自動で実行される）
   - Go 側は `air` でホットリロード（設定: `.air.toml`）。キューワーカーは `queue:work` を air 経由で起動。
-- 単一テストの実行: `go test ./tests/feature -run TestTheWelcomePageRenders`
+- 単一テストの実行: `go test ./tests/feature -run TestLogin`
 - アプリの URL: `http://localhost:8000`（`APP_URL`）、ヘルスチェック: `/up`
 
 ## アーキテクチャの要点
