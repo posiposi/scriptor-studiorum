@@ -38,7 +38,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 開発サーバー一式（Go サーバー + キューワーカー + Vite）: `npm run dev`（Docker では `app` コンテナの起動時に自動で実行される）
   - Go 側は `air` でホットリロード（設定: `.air.toml`）。キューワーカーは `queue:work` を air 経由で起動。
-- 単一テストの実行: `go test ./tests/feature -run TestTheWelcomePageRenders`
+- 単一テストの実行: `go test ./tests/feature -run TestLogin`
 - アプリの URL: `http://localhost:8000`（`APP_URL`）、ヘルスチェック: `/up`
 
 ## アーキテクチャの要点
