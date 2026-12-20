@@ -1,34 +1,23 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# scriptor-studiorum
 
-## About Laravel
+自身の学習を記録して振り返るための Web アプリケーションです。
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+[Laravel for Go](https://laravel.com/go) のキャッチアップを兼ねた個人開発のプロジェクトです。
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+## アプリの内容
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+初期リリースでは次の機能を予定しています。
 
-## Learning Laravel
+- 学習記録（学習名、学習日、学習時間、分野、メモ）の登録、一覧表示、編集、削除
+- 分野を分類するカテゴリの作成と管理
+- 週単位、月単位の学習時間の集計
+- ログイン
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+現在はログインまで実装しています。詳しくは[要件定義](docs/requirements.md)を参照してください。
 
-## Code of Conduct
+## 使用技術
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- バックエンド: Go、Laravel for Go
+- フロントエンド: Inertia、React、TypeScript、Tailwind CSS
+- データベース: MySQL
+- 開発環境: Docker
