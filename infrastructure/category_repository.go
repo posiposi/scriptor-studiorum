@@ -36,11 +36,11 @@ func (CategoryRepository) ListByUser(ctx context.Context, userID uuid.UUID) ([]d
 
 	categories := make([]domain.Category, 0, len(records))
 	for _, record := range records {
-		name, err := domain.NewCategoryName(record.Name)
-		if err != nil {
-			return nil, fmt.Errorf("restore category %s: %w", record.ID, err)
-		}
-		categories = append(categories, domain.Category{ID: record.ID, UserID: record.UserID, Name: name})
+		categories = append(categories, domain.Category{
+			ID:     record.ID,
+			UserID: record.UserID,
+			Name:   domain.RestoreCategoryName(record.Name),
+		})
 	}
 
 	return categories, nil

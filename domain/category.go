@@ -40,6 +40,11 @@ func NewCategoryName(s string) (CategoryName, error) {
 	return CategoryName{value: s}, nil
 }
 
+// DB には Save を経由せずに書き込まれた値もありうるため、1件の不正な値で一覧全体が読めなくならないよう検証せずに復元する
+func RestoreCategoryName(s string) CategoryName {
+	return CategoryName{value: s}
+}
+
 func (n CategoryName) String() string {
 	return n.value
 }

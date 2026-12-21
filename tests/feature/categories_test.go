@@ -25,6 +25,11 @@ func TestCategoriesIndex(t *testing.T) {
 		{name: "自分のカテゴリを作成順に表示する", own: []string{"Go", "英語", "AWS"}, wantNames: []string{"Go", "英語", "AWS"}},
 		{name: "他のユーザーのカテゴリは表示しない", own: []string{"Go"}, others: []string{"数学"}, wantNames: []string{"Go"}},
 		{name: "カテゴリがない", others: []string{"数学"}, wantNames: []string{}},
+		{
+			name:      "登録時の規則を満たさない名前も保存されたまま表示する",
+			own:       []string{"Go", strings.Repeat("㌀", 20), " "},
+			wantNames: []string{"Go", strings.Repeat("㌀", 20), " "},
+		},
 	}
 
 	for _, tc := range testCases {
