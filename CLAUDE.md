@@ -88,6 +88,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - [Google Go Style Guide](https://google.github.io/styleguide/go/) に従う。ただし同ガイドが求める公開名への doc comment は、下記のコメント規約を優先して付けない。
 - TDD で進める。失敗するテストを先に書き、テストコードはテーブル駆動にする。
+- マイグレーションやテーブル定義（一意制約、照合順序、文字数の上限など）を検証するテストは書かない。DB の挙動を確かめるだけになるため、DB の制約で守るルールはその制約を使う機能のフィーチャーテストで振る舞いとして検証する。
 - インフラは Terraform で管理し、Cloudflare での公開を想定する。コストを優先し、リソースは最低限にする。
 
 ## ブランチの命名規則
@@ -110,6 +111,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - DB ドライバは MySQL（`bootstrap/app.go` で `mysql.Driver` を登録、`.env` の `DATABASE_URL` も `mysql://`）。一方 `.env.example` はテンプレートのまま `postgres://` になっているため、参照する際は混同しないこと。
 - セッション・キャッシュ・キューはいずれも `database` ドライバ（`.env`）なので、ローカル実行時もマイグレーション済みの DB が必要。
+- 利用者の ID が UUID のため、`sessions` テーブルは `session.CreateTable` を使わず `database/migrations/0001_01_01_000000_create_users_table.go` で自前で作っている（`session.CreateTable` は `user_id` を整数で作る）。
+  - `go.laravel.com` を更新するときは、同梱の `docs/upgrade.md` で sessions テーブルの列の変更がないかを確認し、あれば自前のマイグレーションにも反映する。
+  - テーブル名は `sessions` に固定しているため、`SESSION_TABLE` は設定しない。
 - ルートディレクトリの `app` はビルド済みバイナリ（`.gitignore` 対象）。編集・参照対象ではない。
 
 ### コメント時の注意点
