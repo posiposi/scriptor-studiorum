@@ -1,10 +1,13 @@
 package models
 
-import "time"
+import (
+	"time"
+	"uuid"
+)
 
 type Category struct {
-	ID        int64     `json:"id"`
-	UserID    int64     `json:"user_id"`
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
 	Name      string    `json:"name"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
