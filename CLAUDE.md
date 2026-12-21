@@ -88,6 +88,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - [Google Go Style Guide](https://google.github.io/styleguide/go/) に従う。ただし同ガイドが求める公開名への doc comment は、下記のコメント規約を優先して付けない。
 - TDD で進める。失敗するテストを先に書き、テストコードはテーブル駆動にする。
+- マイグレーションやテーブル定義（一意制約、照合順序、文字数の上限など）を検証するテストは書かない。DB の挙動を確かめるだけになるため、DB の制約で守るルールはその制約を使う機能のフィーチャーテストで振る舞いとして検証する。
 - インフラは Terraform で管理し、Cloudflare での公開を想定する。コストを優先し、リソースは最低限にする。
 
 ## ブランチの命名規則
