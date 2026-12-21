@@ -30,8 +30,8 @@ func TestListCategories(t *testing.T) {
 	errList := errors.New("list failed")
 	userID := uuid.NewV7()
 	categories := []domain.Category{
-		{ID: uuid.NewV7(), UserID: userID, Name: "Go"},
-		{ID: uuid.NewV7(), UserID: userID, Name: "英語"},
+		{ID: uuid.NewV7(), UserID: userID, Name: categoryName(t, "Go")},
+		{ID: uuid.NewV7(), UserID: userID, Name: categoryName(t, "英語")},
 	}
 
 	testCases := []struct {
@@ -64,4 +64,14 @@ func TestListCategories(t *testing.T) {
 			}
 		})
 	}
+}
+
+func categoryName(t *testing.T, s string) domain.CategoryName {
+	t.Helper()
+	name, err := domain.NewCategoryName(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return name
 }

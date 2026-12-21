@@ -12,12 +12,14 @@ import (
 
 type Services struct {
 	CreateUser     *usecase.CreateUser
+	CreateCategory *usecase.CreateCategory
 	ListCategories *usecase.ListCategories
 }
 
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		CreateUser:     usecase.NewCreateUser(infrastructure.PasswordHasher{}, infrastructure.UserRepository{}),
+		CreateCategory: usecase.NewCreateCategory(infrastructure.CategoryRepository{}),
 		ListCategories: usecase.NewListCategories(infrastructure.CategoryRepository{}),
 	}
 }

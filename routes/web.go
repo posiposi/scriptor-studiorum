@@ -22,6 +22,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/", dashboard.Show).Name("dashboard")
 		route.Get("/categories", categories.Index).Name("categories.index")
+		route.Get("/categories/create", categories.Create).Name("categories.create")
+		route.Post("/categories", categories.Store).Name("categories.store")
 		route.Delete("/logout", sessions.Destroy).Name("logout")
 	})
 
