@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/categories"
 	"app/handlers/dashboard"
 	"app/handlers/sessions"
 )
@@ -20,6 +21,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/", dashboard.Show).Name("dashboard")
+		route.Get("/categories", categories.Index).Name("categories.index")
 		route.Delete("/logout", sessions.Destroy).Name("logout")
 	})
 
