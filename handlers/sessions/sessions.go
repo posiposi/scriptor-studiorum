@@ -12,7 +12,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/domain/account"
+	"app/domain"
 	"app/models"
 )
 
@@ -34,7 +34,7 @@ func (f *Login) Rules() validation.Rules {
 }
 
 func validEmail(_ context.Context, field validation.Field) error {
-	if _, err := account.NewEmail(field.String()); err != nil {
+	if _, err := domain.NewEmail(field.String()); err != nil {
 		return field.Fail(err.Error())
 	}
 

@@ -4,15 +4,15 @@ import (
 	"context"
 	"fmt"
 
-	"app/domain/account"
+	"app/domain"
 )
 
 type passwordHasher interface {
-	Hash(ctx context.Context, password account.Password) (string, error)
+	Hash(ctx context.Context, password domain.Password) (string, error)
 }
 
 type userSaver interface {
-	Save(ctx context.Context, user account.User) error
+	Save(ctx context.Context, user domain.User) error
 }
 
 type CreateUser struct {
@@ -31,15 +31,15 @@ func NewCreateUser(hasher passwordHasher, users userSaver) *CreateUser {
 }
 
 func (c *CreateUser) Execute(ctx context.Context, input CreateUserInput) error {
-	name, err := account.NewName(input.Name)
+	name, err := domain.NewUserName(input.Name)
 	if err != nil {
 		return err
 	}
-	email, err := account.NewEmail(input.Email)
+	email, err := domain.NewEmail(input.Email)
 	if err != nil {
 		return err
 	}
-	password, err := account.NewPassword(input.Password)
+	password, err := domain.NewPassword(input.Password)
 	if err != nil {
 		return err
 	}
@@ -49,5 +49,5 @@ func (c *CreateUser) Execute(ctx context.Context, input CreateUserInput) error {
 		return fmt.Errorf("hash password: %w", err)
 	}
 
-	return c.users.Save(ctx, account.User{Name: name, Email: email, PasswordHash: hash})
+	return c.users.Save(ctx, domain.User{Name: name, Email: email, PasswordHash: hash})
 }

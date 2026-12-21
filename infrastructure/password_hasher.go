@@ -5,11 +5,11 @@ import (
 
 	"go.laravel.com/hash"
 
-	"app/domain/account"
+	"app/domain"
 )
 
 type PasswordHasher struct{}
 
-func (PasswordHasher) Hash(ctx context.Context, password account.Password) (string, error) {
+func (PasswordHasher) Hash(ctx context.Context, password domain.Password) (string, error) {
 	return hash.Make(ctx, password.Plain())
 }

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"app/domain/account"
+	"app/domain"
 	"app/usecase"
 )
 
@@ -13,7 +13,7 @@ type fakeHasher struct {
 	err error
 }
 
-func (f fakeHasher) Hash(_ context.Context, password account.Password) (string, error) {
+func (f fakeHasher) Hash(_ context.Context, password domain.Password) (string, error) {
 	if f.err != nil {
 		return "", f.err
 	}
@@ -22,11 +22,11 @@ func (f fakeHasher) Hash(_ context.Context, password account.Password) (string, 
 }
 
 type fakeUsers struct {
-	saved []account.User
+	saved []domain.User
 	err   error
 }
 
-func (f *fakeUsers) Save(_ context.Context, user account.User) error {
+func (f *fakeUsers) Save(_ context.Context, user domain.User) error {
 	if f.err != nil {
 		return f.err
 	}
@@ -50,20 +50,20 @@ func TestCreateUser(t *testing.T) {
 		{
 			name:    "名前が不正",
 			input:   usecase.CreateUserInput{Email: valid.Email, Password: valid.Password},
-			wantErr: account.ErrNameRequired,
+			wantErr: domain.ErrUserNameRequired,
 		},
 		{
 			name:    "メールアドレスが不正",
 			input:   usecase.CreateUserInput{Name: valid.Name, Email: "learner", Password: valid.Password},
-			wantErr: account.ErrInvalidEmail,
+			wantErr: domain.ErrInvalidEmail,
 		},
 		{
 			name:    "パスワードが不正",
 			input:   usecase.CreateUserInput{Name: valid.Name, Email: valid.Email, Password: "short"},
-			wantErr: account.ErrPasswordTooShort,
+			wantErr: domain.ErrPasswordTooShort,
 		},
 		{name: "ハッシュ化に失敗", input: valid, hashErr: errHash, wantErr: errHash},
-		{name: "メールアドレスが登録済み", input: valid, saveErr: account.ErrEmailTaken, wantErr: account.ErrEmailTaken},
+		{name: "メールアドレスが登録済み", input: valid, saveErr: domain.ErrEmailTaken, wantErr: domain.ErrEmailTaken},
 	}
 
 	for _, tc := range testCases {
