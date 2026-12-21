@@ -111,6 +111,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - DB ドライバは MySQL（`bootstrap/app.go` で `mysql.Driver` を登録、`.env` の `DATABASE_URL` も `mysql://`）。一方 `.env.example` はテンプレートのまま `postgres://` になっているため、参照する際は混同しないこと。
 - セッション・キャッシュ・キューはいずれも `database` ドライバ（`.env`）なので、ローカル実行時もマイグレーション済みの DB が必要。
+- 利用者の ID が UUID のため、`sessions` テーブルは `session.CreateTable` を使わず `database/migrations/0001_01_01_000000_create_users_table.go` で自前で作っている（`session.CreateTable` は `user_id` を整数で作る）。
+  - `go.laravel.com` を更新するときは、同梱の `docs/upgrade.md` で sessions テーブルの列の変更がないかを確認し、あれば自前のマイグレーションにも反映する。
+  - テーブル名は `sessions` に固定しているため、`SESSION_TABLE` は設定しない。
 - ルートディレクトリの `app` はビルド済みバイナリ（`.gitignore` 対象）。編集・参照対象ではない。
 
 ### コメント時の注意点
