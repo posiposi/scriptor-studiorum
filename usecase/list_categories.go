@@ -4,11 +4,11 @@ import (
 	"context"
 	"uuid"
 
-	"app/domain/study"
+	"app/domain"
 )
 
 type categoryLister interface {
-	ListByUser(ctx context.Context, userID uuid.UUID) ([]study.Category, error)
+	ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.Category, error)
 }
 
 type ListCategories struct {
@@ -19,6 +19,6 @@ func NewListCategories(categories categoryLister) *ListCategories {
 	return &ListCategories{categories: categories}
 }
 
-func (l *ListCategories) Execute(ctx context.Context, userID uuid.UUID) ([]study.Category, error) {
+func (l *ListCategories) Execute(ctx context.Context, userID uuid.UUID) ([]domain.Category, error) {
 	return l.categories.ListByUser(ctx, userID)
 }

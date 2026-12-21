@@ -7,17 +7,17 @@ import (
 	"testing"
 	"uuid"
 
-	"app/domain/study"
+	"app/domain"
 	"app/usecase"
 )
 
 type fakeCategories struct {
-	categories []study.Category
+	categories []domain.Category
 	err        error
 	gotUserID  uuid.UUID
 }
 
-func (f *fakeCategories) ListByUser(_ context.Context, userID uuid.UUID) ([]study.Category, error) {
+func (f *fakeCategories) ListByUser(_ context.Context, userID uuid.UUID) ([]domain.Category, error) {
 	f.gotUserID = userID
 	if f.err != nil {
 		return nil, f.err
@@ -29,16 +29,16 @@ func (f *fakeCategories) ListByUser(_ context.Context, userID uuid.UUID) ([]stud
 func TestListCategories(t *testing.T) {
 	errList := errors.New("list failed")
 	userID := uuid.NewV7()
-	categories := []study.Category{
+	categories := []domain.Category{
 		{ID: uuid.NewV7(), UserID: userID, Name: "Go"},
 		{ID: uuid.NewV7(), UserID: userID, Name: "英語"},
 	}
 
 	testCases := []struct {
 		name    string
-		stored  []study.Category
+		stored  []domain.Category
 		listErr error
-		want    []study.Category
+		want    []domain.Category
 		wantErr error
 	}{
 		{name: "カテゴリを返す", stored: categories, want: categories},

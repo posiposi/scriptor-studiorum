@@ -6,7 +6,7 @@ import (
 
 	"go.laravel.com/console"
 
-	"app/domain/account"
+	"app/domain"
 	"app/services"
 	"app/usecase"
 )
@@ -20,7 +20,7 @@ func (*CreateUser) Description() string { return "利用者を作成する" }
 
 func (*CreateUser) Run(ctx context.Context, c *console.Console) error {
 	name, err := c.Ask(ctx, "名前", console.Validate(func(s string) error {
-		_, err := account.NewName(s)
+		_, err := domain.NewUserName(s)
 		return err
 	}))
 	if err != nil {
@@ -28,7 +28,7 @@ func (*CreateUser) Run(ctx context.Context, c *console.Console) error {
 	}
 
 	email, err := c.Ask(ctx, "メールアドレス", console.Validate(func(s string) error {
-		_, err := account.NewEmail(s)
+		_, err := domain.NewEmail(s)
 		return err
 	}))
 	if err != nil {
@@ -36,7 +36,7 @@ func (*CreateUser) Run(ctx context.Context, c *console.Console) error {
 	}
 
 	password, err := c.Secret(ctx, "パスワード", console.Hint("前後の空白は取り除かれます"), console.Validate(func(s string) error {
-		_, err := account.NewPassword(s)
+		_, err := domain.NewPassword(s)
 		return err
 	}))
 	if err != nil {
@@ -58,7 +58,7 @@ func (*CreateUser) Run(ctx context.Context, c *console.Console) error {
 		Email:    email,
 		Password: password,
 	})
-	if errors.Is(err, account.ErrEmailTaken) {
+	if errors.Is(err, domain.ErrEmailTaken) {
 		c.Error(err.Error())
 		return console.Exit(1)
 	}

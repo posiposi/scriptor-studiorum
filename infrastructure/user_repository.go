@@ -7,13 +7,13 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
-	"app/domain/account"
+	"app/domain"
 	"app/models"
 )
 
 type UserRepository struct{}
 
-func (UserRepository) Save(ctx context.Context, user account.User) error {
+func (UserRepository) Save(ctx context.Context, user domain.User) error {
 	record := models.User{
 		Name:     user.Name.String(),
 		Email:    user.Email.String(),
@@ -22,7 +22,7 @@ func (UserRepository) Save(ctx context.Context, user account.User) error {
 
 	err := model.Create(ctx, &record)
 	if db.IsUniqueViolation(err) {
-		return account.ErrEmailTaken
+		return domain.ErrEmailTaken
 	}
 	if err != nil {
 		return fmt.Errorf("save user: %w", err)

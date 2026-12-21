@@ -1,4 +1,4 @@
-package account
+package domain
 
 import (
 	"errors"
@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	maxNameLength     = 255
+	maxUserNameLength = 255
 	maxEmailLength    = 255
 	minPasswordLength = 8
 	// bcrypt が扱える上限
@@ -17,8 +17,8 @@ const (
 )
 
 var (
-	ErrNameRequired     = errors.New("名前を入力してください")
-	ErrNameTooLong      = errors.New("名前は255文字以内で入力してください")
+	ErrUserNameRequired = errors.New("名前を入力してください")
+	ErrUserNameTooLong  = errors.New("名前は255文字以内で入力してください")
 	ErrInvalidEmail     = errors.New("メールアドレスの形式で入力してください")
 	ErrEmailTaken       = errors.New("このメールアドレスは登録済みです")
 	ErrPasswordTooShort = errors.New("パスワードは8文字以上で入力してください")
@@ -26,28 +26,28 @@ var (
 )
 
 type User struct {
-	Name         Name
+	Name         UserName
 	Email        Email
 	PasswordHash string
 }
 
-type Name struct {
+type UserName struct {
 	value string
 }
 
-func NewName(s string) (Name, error) {
+func NewUserName(s string) (UserName, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
-		return Name{}, ErrNameRequired
+		return UserName{}, ErrUserNameRequired
 	}
-	if utf8.RuneCountInString(s) > maxNameLength {
-		return Name{}, ErrNameTooLong
+	if utf8.RuneCountInString(s) > maxUserNameLength {
+		return UserName{}, ErrUserNameTooLong
 	}
 
-	return Name{value: s}, nil
+	return UserName{value: s}, nil
 }
 
-func (n Name) String() string {
+func (n UserName) String() string {
 	return n.value
 }
 
