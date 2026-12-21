@@ -11,6 +11,7 @@ services:
             VITE_HOST: 0.0.0.0
             VITE_HMR_PORT: ${FORWARD_VITE_PORT:-5173}
             DATABASE_URL: mysql://root:${DB_ROOT_PASSWORD:-password}@mysql:3306/${DB_DATABASE:-laravel}
+            GOTESTSUM_FORMAT: ${GOTESTSUM_FORMAT}
         volumes:
             - .:/app
             - node_modules:/app/node_modules

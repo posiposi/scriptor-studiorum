@@ -23,7 +23,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - ログ: `docker compose logs -f app`
 - マイグレーション: `docker compose exec app go run . migrate`
 - 利用者の作成: `docker compose exec app go run . user:create`（対話形式）
-- テスト: `docker compose exec app go test ./...`
+- テスト: `docker compose exec app gotestsum`（成功と失敗を色分けして表示する）
+  - 対象を絞る場合は `--` の後に `go test` の引数を渡す: `docker compose exec app gotestsum -- -run TestLogin ./tests/feature`
+  - 表示形式は `.env` の `GOTESTSUM_FORMAT` で指定する（例: `testname`）。変更したら `docker compose up -d` で反映する。
+  - `docker compose exec app go test ./...` でも実行できる。
 
 構成:
 
