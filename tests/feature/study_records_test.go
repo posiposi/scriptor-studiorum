@@ -121,6 +121,7 @@ func TestStudyRecordsIndexPagination(t *testing.T) {
 		{name: "20件を超えると1ページ目に20件を表示する", stored: 21, url: "/study-records", wantCount: 20, wantPage: 1, wantLast: 2, wantFirst: "記録21"},
 		{name: "2ページ目に続きを表示する", stored: 21, url: "/study-records?page=2", wantCount: 1, wantPage: 2, wantLast: 2, wantFirst: "記録01"},
 		{name: "不正なページ番号は1ページ目を表示する", stored: 21, url: "/study-records?page=abc", wantCount: 20, wantPage: 1, wantLast: 2, wantFirst: "記録21"},
+		{name: "最後のページより後は学習記録を返さず総件数は返す", stored: 21, url: "/study-records?page=5", wantCount: 0, wantPage: 5, wantLast: 2},
 	}
 
 	for _, tc := range testCases {
@@ -140,11 +141,14 @@ func TestStudyRecordsIndexPagination(t *testing.T) {
 				AssertInertia("StudyRecords/Index").
 				AssertInertiaMatches(func(props *webtest.JSON) {
 					props.Count("studyRecords.data", tc.wantCount).
-						Equals("studyRecords.data.0.name", tc.wantFirst).
 						Equals("studyRecords.current_page", tc.wantPage).
 						Equals("studyRecords.last_page", tc.wantLast).
 						Equals("studyRecords.per_page", 20).
-						Equals("studyRecords.total", tc.stored)
+						Equals("studyRecords.total", tc.stored).
+						Equals("studyRecords.first_page_url", "http://example.com/study-records?page=1")
+					if tc.wantFirst != "" {
+						props.Equals("studyRecords.data.0.name", tc.wantFirst)
+					}
 				})
 		})
 	}

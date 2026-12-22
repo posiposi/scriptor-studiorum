@@ -8,6 +8,7 @@ export interface PaginationLink {
 export interface Paginator<T> {
     current_page: number;
     data: T[];
+    first_page_url: string;
     last_page: number;
     links: PaginationLink[];
     next_page_url: string | null;

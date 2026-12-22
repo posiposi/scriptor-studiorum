@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+
 import Pagination from '../../components/Pagination';
 import AppLayout from '../../layouts/AppLayout';
 import type { Paginator } from '../../types/pagination';
@@ -28,8 +30,15 @@ function formatDuration(minutes: number) {
 export default function Index({ studyRecords }: Props) {
     return (
         <AppLayout title="学習記録">
-            {studyRecords.data.length === 0 ? (
+            {studyRecords.total === 0 ? (
                 <p className="text-sm text-zinc-400">学習記録はまだありません。</p>
+            ) : studyRecords.data.length === 0 ? (
+                <div className="flex flex-wrap items-center gap-4 text-sm text-zinc-400">
+                    <p>このページに学習記録はありません。</p>
+                    <Link href={studyRecords.first_page_url} className="text-zinc-100 underline hover:text-zinc-300">
+                        1ページ目へ
+                    </Link>
+                </div>
             ) : (
                 <>
                     <ul className="divide-y divide-zinc-800 rounded-md border border-zinc-800">
