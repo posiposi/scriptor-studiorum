@@ -5,6 +5,7 @@ import type { SharedProps } from '../types';
 
 const navigation = [
     { href: '/', label: 'ダッシュボード' },
+    { href: '/study-records', label: '学習記録' },
     { href: '/categories', label: 'カテゴリ' },
 ];
 
