@@ -3,6 +3,7 @@ package studyrecords
 import (
 	"context"
 	"errors"
+	"net/http"
 	"time"
 	"uuid"
 
@@ -31,12 +32,21 @@ type studyRecord struct {
 	Memo            string    `json:"memo"`
 }
 
+type editableStudyRecord struct {
+	ID              uuid.UUID `json:"id"`
+	Name            string    `json:"name"`
+	StudiedOn       string    `json:"studied_on"`
+	DurationMinutes int       `json:"duration_minutes"`
+	CategoryID      uuid.UUID `json:"category_id"`
+	Memo            string    `json:"memo"`
+}
+
 type category struct {
 	ID   uuid.UUID `json:"id"`
 	Name string    `json:"name"`
 }
 
-type StoreStudyRecord struct {
+type StudyRecordForm struct {
 	Name            string    `json:"name"`
 	StudiedOn       date.Date `json:"studied_on"`
 	DurationMinutes int       `json:"duration_minutes"`
@@ -44,7 +54,7 @@ type StoreStudyRecord struct {
 	Memo            *string   `json:"memo"`
 }
 
-func (f *StoreStudyRecord) Rules() validation.Rules {
+func (f *StudyRecordForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name,
 			rule.Required.Message(domain.ErrStudyRecordNameRequired.Error()),
@@ -77,6 +87,14 @@ func (f *StoreStudyRecord) Rules() validation.Rules {
 			}),
 		),
 	)
+}
+
+func (f *StudyRecordForm) memo() string {
+	if f.Memo == nil {
+		return ""
+	}
+
+	return *f.Memo
 }
 
 func domainRule(check func(ctx context.Context) error) validation.Rule {
@@ -122,14 +140,9 @@ func Index(r *web.Request) *web.Response {
 func Create(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "学習記録の登録"})
 
-	list, err := services.From(r).ListCategories.Execute(r, models.CurrentUser(r).ID)
+	categories, err := categoryOptions(r)
 	if err != nil {
 		return web.Fail(err)
-	}
-
-	categories := make([]category, 0, len(list))
-	for _, c := range list {
-		categories = append(categories, category{ID: c.ID, Name: c.Name.String()})
 	}
 
 	return inertia.Render("StudyRecords/Create", inertia.Props{
@@ -139,22 +152,18 @@ func Create(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	form, err := r.Validate[StoreStudyRecord]()
+	form, err := r.Validate[StudyRecordForm]()
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	var memo string
-	if form.Memo != nil {
-		memo = *form.Memo
-	}
 	err = services.From(r).CreateStudyRecord.Execute(r, usecase.CreateStudyRecordInput{
 		UserID:          models.CurrentUser(r).ID,
 		CategoryID:      form.CategoryID,
 		Name:            form.Name,
 		StudiedOn:       form.StudiedOn.In(time.UTC),
 		DurationMinutes: form.DurationMinutes,
-		Memo:            memo,
+		Memo:            form.memo(),
 	})
 	if errors.Is(err, domain.ErrCategoryNotFound) {
 		return web.Invalid("category_id", err.Error())
@@ -164,4 +173,107 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	return web.RedirectRoute("study-records.index")
+}
+
+func Edit(r *web.Request) *web.Response {
+	head.Merge(r, head.Head{Title: "学習記録の編集"})
+
+	id, ok := studyRecordID(r)
+	if !ok {
+		return web.Abort(http.StatusNotFound)
+	}
+	record, err := services.From(r).GetStudyRecord.Execute(r, models.CurrentUser(r).ID, id)
+	if errors.Is(err, domain.ErrStudyRecordNotFound) {
+		return web.Abort(http.StatusNotFound)
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	categories, err := categoryOptions(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("StudyRecords/Edit", inertia.Props{
+		"studyRecord": editableStudyRecord{
+			ID:              record.ID,
+			Name:            record.Name.String(),
+			StudiedOn:       record.StudiedOn.Time().Format(time.DateOnly),
+			DurationMinutes: record.Duration.Minutes(),
+			CategoryID:      record.CategoryID,
+			Memo:            record.Memo.String(),
+		},
+		"categories": categories,
+		"today":      domain.TodayInJapan(date.Now(r)).Format(time.DateOnly),
+	})
+}
+
+func Update(r *web.Request) *web.Response {
+	id, ok := studyRecordID(r)
+	if !ok {
+		return web.Abort(http.StatusNotFound)
+	}
+	form, err := r.Validate[StudyRecordForm]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	err = services.From(r).UpdateStudyRecord.Execute(r, usecase.UpdateStudyRecordInput{
+		ID:              id,
+		UserID:          models.CurrentUser(r).ID,
+		CategoryID:      form.CategoryID,
+		Name:            form.Name,
+		StudiedOn:       form.StudiedOn.In(time.UTC),
+		DurationMinutes: form.DurationMinutes,
+		Memo:            form.memo(),
+	})
+	if errors.Is(err, domain.ErrStudyRecordNotFound) {
+		return web.Abort(http.StatusNotFound)
+	}
+	if errors.Is(err, domain.ErrCategoryNotFound) {
+		return web.Invalid("category_id", err.Error())
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("study-records.index")
+}
+
+func Destroy(r *web.Request) *web.Response {
+	id, ok := studyRecordID(r)
+	if !ok {
+		return web.Abort(http.StatusNotFound)
+	}
+
+	err := services.From(r).DeleteStudyRecord.Execute(r, models.CurrentUser(r).ID, id)
+	if errors.Is(err, domain.ErrStudyRecordNotFound) {
+		return web.Abort(http.StatusNotFound)
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("study-records.index")
+}
+
+func studyRecordID(r *web.Request) (uuid.UUID, bool) {
+	id, err := uuid.Parse(r.PathValue("study_record"))
+
+	return id, err == nil
+}
+
+func categoryOptions(r *web.Request) ([]category, error) {
+	list, err := services.From(r).ListCategories.Execute(r, models.CurrentUser(r).ID)
+	if err != nil {
+		return nil, err
+	}
+
+	categories := make([]category, 0, len(list))
+	for _, c := range list {
+		categories = append(categories, category{ID: c.ID, Name: c.Name.String()})
+	}
+
+	return categories, nil
 }

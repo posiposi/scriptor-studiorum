@@ -16,6 +16,9 @@ type Services struct {
 	ListCategories    *usecase.ListCategories
 	ListStudyRecords  *usecase.ListStudyRecords
 	CreateStudyRecord *usecase.CreateStudyRecord
+	GetStudyRecord    *usecase.GetStudyRecord
+	UpdateStudyRecord *usecase.UpdateStudyRecord
+	DeleteStudyRecord *usecase.DeleteStudyRecord
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -32,6 +35,14 @@ func New(env *config.Env, app *laravel.App) Services {
 			infrastructure.CategoryRepository{},
 			infrastructure.Clock{},
 		),
+		GetStudyRecord: usecase.NewGetStudyRecord(infrastructure.StudyRecordRepository{}),
+		UpdateStudyRecord: usecase.NewUpdateStudyRecord(
+			infrastructure.StudyRecordRepository{},
+			infrastructure.StudyRecordRepository{},
+			infrastructure.CategoryRepository{},
+			infrastructure.Clock{},
+		),
+		DeleteStudyRecord: usecase.NewDeleteStudyRecord(infrastructure.StudyRecordRepository{}),
 	}
 }
 
