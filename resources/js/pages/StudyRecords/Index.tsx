@@ -63,6 +63,23 @@ export default function Index({ studyRecords }: Props) {
                                 {record.memo && (
                                     <p className="text-sm whitespace-pre-wrap break-all text-zinc-300">{record.memo}</p>
                                 )}
+                                <div className="flex gap-4 text-sm">
+                                    <Link
+                                        href={`/study-records/${record.id}/edit`}
+                                        className="text-zinc-400 hover:text-zinc-100"
+                                    >
+                                        編集
+                                    </Link>
+                                    <Link
+                                        href={`/study-records/${record.id}`}
+                                        method="delete"
+                                        as="button"
+                                        onBefore={() => confirm(`「${record.name}」を削除しますか？`)}
+                                        className="cursor-pointer text-red-400 hover:text-red-300"
+                                    >
+                                        削除
+                                    </Link>
+                                </div>
                             </li>
                         ))}
                     </ul>

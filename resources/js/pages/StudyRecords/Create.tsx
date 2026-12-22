@@ -1,54 +1,11 @@
 import { Form, Link } from '@inertiajs/react';
-import type { ReactNode } from 'react';
 
+import StudyRecordFields, { type CategoryOption } from '../../components/StudyRecordFields';
 import AppLayout from '../../layouts/AppLayout';
 
-interface Category {
-    id: string;
-    name: string;
-}
-
 interface Props {
-    categories: Category[];
+    categories: CategoryOption[];
     today: string;
-}
-
-const inputClassName = 'rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 aria-invalid:border-red-400';
-
-function Field({
-    id,
-    label,
-    error,
-    optional,
-    children,
-}: {
-    id: string;
-    label: string;
-    error?: string;
-    optional?: boolean;
-    children: ReactNode;
-}) {
-    return (
-        <div className="grid gap-1.5">
-            <label htmlFor={id} className="text-sm font-medium">
-                {label}
-                {optional && <span className="ml-2 text-xs text-zinc-400">任意</span>}
-            </label>
-            {children}
-            {error && (
-                <p id={`${id}-error`} role="alert" className="text-sm text-red-400">
-                    {error}
-                </p>
-            )}
-        </div>
-    );
-}
-
-function errorProps(id: string, error?: string) {
-    return {
-        'aria-invalid': Boolean(error),
-        'aria-describedby': error ? `${id}-error` : undefined,
-    };
 }
 
 export default function Create({ categories, today }: Props) {
@@ -75,71 +32,12 @@ export default function Create({ categories, today }: Props) {
             <Form action="/study-records" method="post" noValidate className="grid max-w-md gap-5">
                 {({ errors, processing }) => (
                     <>
-                        <Field id="name" label="学習名" error={errors.name}>
-                            <input
-                                id="name"
-                                type="text"
-                                name="name"
-                                autoComplete="off"
-                                autoFocus
-                                {...errorProps('name', errors.name)}
-                                className={inputClassName}
-                            />
-                        </Field>
-
-                        <Field id="studied_on" label="学習日" error={errors.studied_on}>
-                            <input
-                                id="studied_on"
-                                type="date"
-                                name="studied_on"
-                                defaultValue={today}
-                                min="1900-01-01"
-                                max={today}
-                                {...errorProps('studied_on', errors.studied_on)}
-                                className={inputClassName}
-                            />
-                        </Field>
-
-                        <Field id="duration_minutes" label="学習時間（分）" error={errors.duration_minutes}>
-                            <input
-                                id="duration_minutes"
-                                type="number"
-                                name="duration_minutes"
-                                min={1}
-                                max={1440}
-                                step={1}
-                                inputMode="numeric"
-                                {...errorProps('duration_minutes', errors.duration_minutes)}
-                                className={inputClassName}
-                            />
-                        </Field>
-
-                        <Field id="category_id" label="分野" error={errors.category_id}>
-                            <select
-                                id="category_id"
-                                name="category_id"
-                                defaultValue=""
-                                {...errorProps('category_id', errors.category_id)}
-                                className={inputClassName}
-                            >
-                                <option value="">選択してください</option>
-                                {categories.map((category) => (
-                                    <option key={category.id} value={category.id}>
-                                        {category.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </Field>
-
-                        <Field id="memo" label="メモ" error={errors.memo} optional>
-                            <textarea
-                                id="memo"
-                                name="memo"
-                                rows={5}
-                                {...errorProps('memo', errors.memo)}
-                                className={inputClassName}
-                            />
-                        </Field>
+                        <StudyRecordFields
+                            categories={categories}
+                            today={today}
+                            defaults={{ name: '', studied_on: today, duration_minutes: '', category_id: '', memo: '' }}
+                            errors={errors}
+                        />
 
                         <div className="flex items-center gap-4">
                             <button

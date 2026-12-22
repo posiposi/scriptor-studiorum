@@ -28,6 +28,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/study-records", studyrecords.Index).Name("study-records.index")
 		route.Get("/study-records/create", studyrecords.Create).Name("study-records.create")
 		route.Post("/study-records", studyrecords.Store).Name("study-records.store")
+		route.Get("/study-records/{study_record}/edit", studyrecords.Edit).Name("study-records.edit")
+		route.Put("/study-records/{study_record}", studyrecords.Update).Name("study-records.update")
+		route.Delete("/study-records/{study_record}", studyrecords.Destroy).Name("study-records.destroy")
 		route.Delete("/logout", sessions.Destroy).Name("logout")
 	})
 

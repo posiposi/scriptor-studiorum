@@ -23,6 +23,7 @@ var (
 	ErrStudyDurationOutOfRange = errors.New("学習時間は1〜1440分で入力してください")
 	ErrStudyMemoTooLong        = errors.New("メモは2000文字以内で入力してください")
 	ErrCategoryNotFound        = errors.New("選択した分野は存在しません")
+	ErrStudyRecordNotFound     = errors.New("学習記録が見つかりません")
 )
 
 var japanTime = time.FixedZone("Asia/Tokyo", 9*60*60)
