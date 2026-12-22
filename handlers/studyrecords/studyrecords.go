@@ -1,0 +1,55 @@
+package studyrecords
+
+import (
+	"uuid"
+
+	"go.laravel.com/head"
+	"go.laravel.com/inertia"
+	"go.laravel.com/pagination"
+	"go.laravel.com/web"
+
+	"app/models"
+	"app/services"
+	"app/usecase"
+)
+
+const perPage = 20
+
+type studyRecord struct {
+	ID              uuid.UUID `json:"id"`
+	Name            string    `json:"name"`
+	StudiedOn       string    `json:"studied_on"`
+	DurationMinutes int       `json:"duration_minutes"`
+	CategoryName    string    `json:"category_name"`
+	Memo            string    `json:"memo"`
+}
+
+func Index(r *web.Request) *web.Response {
+	head.Merge(r, head.Head{Title: "学習記録"})
+
+	page := r.Page(perPage)
+	list, err := services.From(r).ListStudyRecords.Execute(r, usecase.ListStudyRecordsInput{
+		UserID: models.CurrentUser(r).ID,
+		Offset: page.Offset(),
+		Limit:  page.Size,
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	studyRecords := make([]studyRecord, 0, len(list.Records))
+	for _, s := range list.Records {
+		studyRecords = append(studyRecords, studyRecord{
+			ID:              s.Record.ID,
+			Name:            s.Record.Name,
+			StudiedOn:       s.Record.StudiedOn.Format("2006-01-02"),
+			DurationMinutes: s.Record.DurationMinutes,
+			CategoryName:    s.CategoryName.String(),
+			Memo:            s.Record.Memo,
+		})
+	}
+
+	return inertia.Render("StudyRecords/Index", inertia.Props{
+		"studyRecords": pagination.New(studyRecords, list.Total, page),
+	})
+}

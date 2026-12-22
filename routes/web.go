@@ -11,6 +11,7 @@ import (
 	"app/handlers/categories"
 	"app/handlers/dashboard"
 	"app/handlers/sessions"
+	"app/handlers/studyrecords"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -24,6 +25,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/categories", categories.Index).Name("categories.index")
 		route.Get("/categories/create", categories.Create).Name("categories.create")
 		route.Post("/categories", categories.Store).Name("categories.store")
+		route.Get("/study-records", studyrecords.Index).Name("study-records.index")
 		route.Delete("/logout", sessions.Destroy).Name("logout")
 	})
 
