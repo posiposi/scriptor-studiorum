@@ -15,6 +15,7 @@ var (
 	ErrCategoryNameRequired = errors.New("カテゴリ名を入力してください")
 	ErrCategoryNameTooLong  = errors.New("カテゴリ名は50文字以内で入力してください")
 	ErrCategoryNameTaken    = errors.New("このカテゴリ名は登録済みです")
+	ErrCategoryInUse        = errors.New("学習記録で使用中のカテゴリは削除できません")
 )
 
 type Category struct {

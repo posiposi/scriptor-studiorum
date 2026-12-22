@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
+import CategoryFields from '../../components/CategoryFields';
 import AppLayout from '../../layouts/AppLayout';
 
 export default function Create() {
@@ -8,26 +9,7 @@ export default function Create() {
             <Form action="/categories" method="post" noValidate className="grid max-w-md gap-5">
                 {({ errors, processing }) => (
                     <>
-                        <div className="grid gap-1.5">
-                            <label htmlFor="name" className="text-sm font-medium">
-                                カテゴリ名
-                            </label>
-                            <input
-                                id="name"
-                                type="text"
-                                name="name"
-                                autoComplete="off"
-                                autoFocus
-                                aria-invalid={Boolean(errors.name)}
-                                aria-describedby={errors.name ? 'name-error' : undefined}
-                                className="rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 aria-invalid:border-red-400"
-                            />
-                            {errors.name && (
-                                <p id="name-error" role="alert" className="text-sm text-red-400">
-                                    {errors.name}
-                                </p>
-                            )}
-                        </div>
+                        <CategoryFields error={errors.name} />
 
                         <div className="flex items-center gap-4">
                             <button

@@ -14,6 +14,9 @@ type Services struct {
 	CreateUser        *usecase.CreateUser
 	CreateCategory    *usecase.CreateCategory
 	ListCategories    *usecase.ListCategories
+	GetCategory       *usecase.GetCategory
+	UpdateCategory    *usecase.UpdateCategory
+	DeleteCategory    *usecase.DeleteCategory
 	ListStudyRecords  *usecase.ListStudyRecords
 	CreateStudyRecord *usecase.CreateStudyRecord
 	GetStudyRecord    *usecase.GetStudyRecord
@@ -26,6 +29,9 @@ func New(env *config.Env, app *laravel.App) Services {
 		CreateUser:     usecase.NewCreateUser(infrastructure.PasswordHasher{}, infrastructure.UserRepository{}),
 		CreateCategory: usecase.NewCreateCategory(infrastructure.CategoryRepository{}),
 		ListCategories: usecase.NewListCategories(infrastructure.CategoryRepository{}),
+		GetCategory:    usecase.NewGetCategory(infrastructure.CategoryRepository{}),
+		UpdateCategory: usecase.NewUpdateCategory(infrastructure.CategoryRepository{}, infrastructure.CategoryRepository{}),
+		DeleteCategory: usecase.NewDeleteCategory(infrastructure.CategoryRepository{}),
 		ListStudyRecords: usecase.NewListStudyRecords(
 			infrastructure.StudyRecordRepository{},
 			infrastructure.CategoryRepository{},
