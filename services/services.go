@@ -11,10 +11,11 @@ import (
 )
 
 type Services struct {
-	CreateUser       *usecase.CreateUser
-	CreateCategory   *usecase.CreateCategory
-	ListCategories   *usecase.ListCategories
-	ListStudyRecords *usecase.ListStudyRecords
+	CreateUser        *usecase.CreateUser
+	CreateCategory    *usecase.CreateCategory
+	ListCategories    *usecase.ListCategories
+	ListStudyRecords  *usecase.ListStudyRecords
+	CreateStudyRecord *usecase.CreateStudyRecord
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -25,6 +26,11 @@ func New(env *config.Env, app *laravel.App) Services {
 		ListStudyRecords: usecase.NewListStudyRecords(
 			infrastructure.StudyRecordRepository{},
 			infrastructure.CategoryRepository{},
+		),
+		CreateStudyRecord: usecase.NewCreateStudyRecord(
+			infrastructure.StudyRecordRepository{},
+			infrastructure.CategoryRepository{},
+			infrastructure.Clock{},
 		),
 	}
 }

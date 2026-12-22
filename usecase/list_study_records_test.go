@@ -38,23 +38,23 @@ func TestListStudyRecords(t *testing.T) {
 	golang := domain.Category{ID: uuid.NewV7(), UserID: userID, Name: categoryName(t, "Go")}
 	english := domain.Category{ID: uuid.NewV7(), UserID: userID, Name: categoryName(t, "英語")}
 	tour := domain.StudyRecord{
-		ID:              uuid.NewV7(),
-		UserID:          userID,
-		CategoryID:      golang.ID,
-		Name:            "A Tour of Go",
-		StudiedOn:       time.Date(2026, 12, 21, 0, 0, 0, 0, time.UTC),
-		DurationMinutes: 90,
-		Memo:            "並行処理まで",
+		ID:         uuid.NewV7(),
+		UserID:     userID,
+		CategoryID: golang.ID,
+		Name:       domain.RestoreStudyRecordName("A Tour of Go"),
+		StudiedOn:  domain.RestoreStudyDate(time.Date(2026, 12, 21, 0, 0, 0, 0, time.UTC)),
+		Duration:   domain.RestoreStudyDuration(90),
+		Memo:       domain.RestoreStudyMemo("並行処理まで"),
 	}
 	vocabulary := domain.StudyRecord{
-		ID:              uuid.NewV7(),
-		UserID:          userID,
-		CategoryID:      english.ID,
-		Name:            "英単語",
-		StudiedOn:       time.Date(2026, 12, 20, 0, 0, 0, 0, time.UTC),
-		DurationMinutes: 30,
+		ID:         uuid.NewV7(),
+		UserID:     userID,
+		CategoryID: english.ID,
+		Name:       domain.RestoreStudyRecordName("英単語"),
+		StudiedOn:  domain.RestoreStudyDate(time.Date(2026, 12, 20, 0, 0, 0, 0, time.UTC)),
+		Duration:   domain.RestoreStudyDuration(30),
 	}
-	orphan := domain.StudyRecord{ID: uuid.NewV7(), UserID: userID, CategoryID: uuid.NewV7(), Name: "不明"}
+	orphan := domain.StudyRecord{ID: uuid.NewV7(), UserID: userID, CategoryID: uuid.NewV7(), Name: domain.RestoreStudyRecordName("不明")}
 
 	testCases := []struct {
 		name          string
