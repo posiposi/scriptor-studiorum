@@ -28,7 +28,7 @@ push はユーザーが行う。Claude は `git push` を実行せず、push が
 
 ## 2. push の依頼
 
-実装が完了したら作成した commit の一覧（`git log --oneline main..HEAD`）を示し、push を依頼する。
+実装が完了したら `git fetch origin main` の後に作成した commit の一覧（`git log --oneline origin/main..HEAD`）を示し、push を依頼する。
 
 > 実装が完了しました。`git push -u origin <ブランチ名>` で push してください。完了したら教えてください。
 
