@@ -52,7 +52,10 @@ func TestNewStudyDate(t *testing.T) {
 		{name: "日本時間の今日", input: time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC), want: time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)},
 		{name: "過去の日付", input: time.Date(2020, 2, 29, 0, 0, 0, 0, time.UTC), want: time.Date(2020, 2, 29, 0, 0, 0, 0, time.UTC)},
 		{name: "時刻を切り捨てる", input: time.Date(2026, 12, 21, 23, 59, 0, 0, time.UTC), want: time.Date(2026, 12, 21, 0, 0, 0, 0, time.UTC)},
+		{name: "下限の日付", input: time.Date(1900, 1, 1, 0, 0, 0, 0, time.UTC), want: time.Date(1900, 1, 1, 0, 0, 0, 0, time.UTC)},
 		{name: "日本時間の明日", input: time.Date(2026, 12, 23, 0, 0, 0, 0, time.UTC), wantErr: domain.ErrStudyDateInFuture},
+		{name: "下限より前の日付", input: time.Date(1899, 12, 31, 0, 0, 0, 0, time.UTC), wantErr: domain.ErrStudyDateTooOld},
+		{name: "DB に保存できない日付", input: time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC), wantErr: domain.ErrStudyDateTooOld},
 	}
 
 	for _, tc := range testCases {

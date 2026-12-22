@@ -93,6 +93,7 @@ export default function Create({ categories, today }: Props) {
                                 type="date"
                                 name="studied_on"
                                 defaultValue={today}
+                                min="1900-01-01"
                                 max={today}
                                 {...errorProps('studied_on', errors.studied_on)}
                                 className={inputClassName}

@@ -87,6 +87,11 @@ func TestStudyRecordsStore(t *testing.T) {
 			want:  db.Values{"name": "A Tour of Go", "memo": memo},
 		},
 		{
+			name:  "学習日の下限",
+			input: url.Values{"name": {"A Tour of Go"}, "studied_on": {"1900-01-01"}, "duration_minutes": {"90"}},
+			want:  db.Values{"studied_on": "1900-01-01"},
+		},
+		{
 			name:  "日本時間の今日",
 			input: url.Values{"name": {"A Tour of Go"}, "studied_on": {"2026-12-22"}, "duration_minutes": {"90"}},
 			want:  db.Values{"studied_on": "2026-12-22"},
@@ -148,6 +153,8 @@ func TestStudyRecordsStoreRejectsInvalidInput(t *testing.T) {
 		{name: "学習日が空", input: with("studied_on", ""), wantField: "studied_on", wantError: "学習日を入力してください"},
 		{name: "学習日が日付でない", input: with("studied_on", "2026-02-30"), wantField: "studied_on", wantError: "学習日は日付で入力してください"},
 		{name: "学習日が日本時間の明日", input: with("studied_on", "2026-12-23"), wantField: "studied_on", wantError: "学習日に未来の日付は指定できません"},
+		{name: "学習日が下限より前", input: with("studied_on", "1899-12-31"), wantField: "studied_on", wantError: "学習日は1900年1月1日以降の日付を入力してください"},
+		{name: "学習日が DB に保存できない日付", input: with("studied_on", "0001-01-01"), wantField: "studied_on", wantError: "学習日は1900年1月1日以降の日付を入力してください"},
 		{name: "学習時間が空", input: with("duration_minutes", ""), wantField: "duration_minutes", wantError: "学習時間を入力してください"},
 		{name: "学習時間が整数でない", input: with("duration_minutes", "1.5"), wantField: "duration_minutes", wantError: "学習時間は1〜1440分で入力してください"},
 		{name: "学習時間が0分", input: with("duration_minutes", "0"), wantField: "duration_minutes", wantError: "学習時間は1〜1440分で入力してください"},

@@ -19,12 +19,15 @@ var (
 	ErrStudyRecordNameRequired = errors.New("学習名を入力してください")
 	ErrStudyRecordNameTooLong  = errors.New("学習名は100文字以内で入力してください")
 	ErrStudyDateInFuture       = errors.New("学習日に未来の日付は指定できません")
+	ErrStudyDateTooOld         = errors.New("学習日は1900年1月1日以降の日付を入力してください")
 	ErrStudyDurationOutOfRange = errors.New("学習時間は1〜1440分で入力してください")
 	ErrStudyMemoTooLong        = errors.New("メモは2000文字以内で入力してください")
 	ErrCategoryNotFound        = errors.New("選択した分野は存在しません")
 )
 
 var japanTime = time.FixedZone("Asia/Tokyo", 9*60*60)
+
+var minStudyDate = time.Date(1900, 1, 1, 0, 0, 0, 0, time.UTC)
 
 type StudyRecord struct {
 	ID         uuid.UUID
@@ -67,6 +70,9 @@ type StudyDate struct {
 
 func NewStudyDate(studiedOn, now time.Time) (StudyDate, error) {
 	d := truncateToDate(studiedOn)
+	if d.Before(minStudyDate) {
+		return StudyDate{}, ErrStudyDateTooOld
+	}
 	if d.After(TodayInJapan(now)) {
 		return StudyDate{}, ErrStudyDateInFuture
 	}
