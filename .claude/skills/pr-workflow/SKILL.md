@@ -19,7 +19,7 @@ push はユーザーが行う。Claude は `git push` を実行せず、push が
    - 粒度は「commit の一覧を読めばユーザーが実装の流れを追える単位」にする。例: ドメインの値オブジェクトとそのテスト、ユースケース、ハンドラとルート、画面。
    - 機能全体を 1 つの commit にまとめない。レビューと差し戻しがしにくくなるため。
    - 逆に、テストだけ・失敗したままのコードだけの commit は作らない。各 commit の時点でテストが通る状態にする。
-   - commit 前にテスト（`docker compose exec app gotestsum`）と、変更した範囲に応じて `go vet ./...`・`npm run types:check`・`npm run check` を実行する。
+   - commit 前にテスト（`gotestsum`）と、変更した範囲に応じて `go vet ./...`・`npm run types:check`・`npm run check` を実行する。いずれも `docker compose exec app` を付けてコンテナ内で実行する。
    - `git add` はファイルを指定して行い、無関係な変更を混ぜない。
 4. commit メッセージは既存の履歴に合わせる。
    - 1 行目: 何ができるようになったかを日本語で簡潔に書く（例: 「学習記録を登録する」）。
