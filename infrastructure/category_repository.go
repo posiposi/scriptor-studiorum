@@ -45,3 +45,12 @@ func (CategoryRepository) ListByUser(ctx context.Context, userID uuid.UUID) ([]d
 
 	return categories, nil
 }
+
+func (CategoryRepository) ExistsForUser(ctx context.Context, userID, categoryID uuid.UUID) (bool, error) {
+	exists, err := model.Query[models.Category]().Where("id", "=", categoryID).Where("user_id", "=", userID).Exists(ctx)
+	if err != nil {
+		return false, fmt.Errorf("check category: %w", err)
+	}
+
+	return exists, nil
+}

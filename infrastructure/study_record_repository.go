@@ -6,6 +6,7 @@ import (
 	"time"
 	"uuid"
 
+	"go.laravel.com/date"
 	"go.laravel.com/model"
 
 	"app/domain"
@@ -13,6 +14,27 @@ import (
 )
 
 type StudyRecordRepository struct{}
+
+func (StudyRecordRepository) Save(ctx context.Context, studyRecord domain.StudyRecord) error {
+	var memo *string
+	if s := studyRecord.Memo.String(); s != "" {
+		memo = &s
+	}
+	record := models.StudyRecord{
+		UserID:          studyRecord.UserID,
+		CategoryID:      studyRecord.CategoryID,
+		Name:            studyRecord.Name.String(),
+		StudiedOn:       date.Of(studyRecord.StudiedOn.Time()),
+		DurationMinutes: studyRecord.Duration.Minutes(),
+		Memo:            memo,
+	}
+
+	if err := model.Create(ctx, &record); err != nil {
+		return fmt.Errorf("save study record: %w", err)
+	}
+
+	return nil
+}
 
 func (StudyRecordRepository) ListByUser(ctx context.Context, userID uuid.UUID, offset, limit int) ([]domain.StudyRecord, int, error) {
 	total, err := model.Query[models.StudyRecord]().Where("user_id", "=", userID).Count(ctx)
@@ -38,13 +60,13 @@ func (StudyRecordRepository) ListByUser(ctx context.Context, userID uuid.UUID, o
 			memo = *record.Memo
 		}
 		studyRecords = append(studyRecords, domain.StudyRecord{
-			ID:              record.ID,
-			UserID:          record.UserID,
-			CategoryID:      record.CategoryID,
-			Name:            record.Name,
-			StudiedOn:       record.StudiedOn.In(time.UTC),
-			DurationMinutes: record.DurationMinutes,
-			Memo:            memo,
+			ID:         record.ID,
+			UserID:     record.UserID,
+			CategoryID: record.CategoryID,
+			Name:       domain.RestoreStudyRecordName(record.Name),
+			StudiedOn:  domain.RestoreStudyDate(record.StudiedOn.In(time.UTC)),
+			Duration:   domain.RestoreStudyDuration(record.DurationMinutes),
+			Memo:       domain.RestoreStudyMemo(memo),
 		})
 	}
 

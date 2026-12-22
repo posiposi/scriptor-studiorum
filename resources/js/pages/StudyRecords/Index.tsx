@@ -30,6 +30,14 @@ function formatDuration(minutes: number) {
 export default function Index({ studyRecords }: Props) {
     return (
         <AppLayout title="学習記録">
+            <div>
+                <Link
+                    href="/study-records/create"
+                    className="inline-block rounded-md bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-300"
+                >
+                    学習記録を登録
+                </Link>
+            </div>
             {studyRecords.total === 0 ? (
                 <p className="text-sm text-zinc-400">学習記録はまだありません。</p>
             ) : studyRecords.data.length === 0 ? (
