@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 対象の作業: $ARGUMENTS
 
-push はユーザーが行う。Claude は `git push` を実行せず、push が必要な場面では依頼して報告を待つ。PR の作成や参照は GitHub MCP サーバー（`mcp__github__*`）で行い、`gh` コマンドは使わない。
+push はユーザーが行う。Claude は `git push` を実行せず、push が必要な場面では依頼して報告を待つ。PR の作成や参照は GitHub MCP サーバー（`mcp__github__*`）で行い、Claude が自分で `gh` コマンドを実行しない。ただし `/code-review` が PR の差分の取得などで内部的に `gh` を使うのは妨げない。
 
 ## 1. 実装と commit
 
