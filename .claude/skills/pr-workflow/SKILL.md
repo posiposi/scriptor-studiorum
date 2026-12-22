@@ -14,7 +14,7 @@ push はユーザーが行う。Claude は `git push` を実行せず、push が
 ## 1. 実装と commit
 
 1. `git branch --show-current` で現在のブランチを確認する。
-   - `main` なら CLAUDE.md の命名規則（`issue-{番号}-{簡潔な名称}`）で `origin/main` からブランチを作ってから作業する。Issue 番号が分からなければユーザーに確認する。
+   - `main` なら CLAUDE.md の命名規則（`issue-{番号}-{簡潔な名称}`）で `origin/main` からブランチを作ってから作業する。Issue 番号が分からなければユーザーに確認する。Issue を作らずに進めるとユーザーが答えた場合は `issue-` を付けず作業内容を表す名前（例: `pr-workflow-skill`）にする。
    - `main` 以外なら、そのブランチが今回の作業のものか（ブランチ名の Issue 番号や名称が対象の作業と一致するか）を確かめる。判断できなければそのまま作業せずユーザーに確認する。別の作業のブランチに commit を積むと、無関係な commit が PR に混ざるため。
 2. CLAUDE.md の規約（TDD、テーブル駆動テスト、コメント規約など）に従って実装する。
 3. 意味のあるまとまりが動く状態になるたびに commit する。
@@ -43,8 +43,8 @@ push はユーザーが行う。Claude は `git push` を実行せず、push が
 3. `mcp__github__list_pull_requests`（`head: <owner>:<ブランチ名>`）で同じブランチの PR が既にないか確認する。あればそれを使う。
 4. `.github/pull_request_template.md` や `.github/PULL_REQUEST_TEMPLATE/` があればその構成に従う。
 5. `mcp__github__create_pull_request` で作成する（base は `main`）。
-   - タイトル: Issue の名称に沿った日本語。
-   - 本文: 概要、主な変更点、確認方法（実行したテスト）を書き、ブランチ名から分かる Issue を `Closes #番号` で紐付ける。末尾にシステムが指示する PR 用の署名行を付ける。
+   - タイトル: Issue の名称に沿った日本語。Issue がなければ作業内容から付ける。
+   - 本文: 概要、主な変更点、確認方法（実行したテスト）を書き、ブランチ名から分かる Issue を `Closes #番号` で紐付ける。Issue がなければ `Closes` 行は書かない。番号を推測して書くと、マージ時に無関係な Issue を閉じてしまうため。末尾にシステムが指示する PR 用の署名行を付ける。
 6. 作成した PR の番号と URL をユーザーに伝える。
 
 ## 4. レビューと修正のループ
