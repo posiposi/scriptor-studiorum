@@ -62,22 +62,41 @@
 
 ## 5. インフラ
 
-- 最終的に Cloudflare で公開する。
+- AWS の東京リージョン（ap-northeast-1）で公開する（2026-12-22 に暫定決定）。
 - コストを優先し、最低限のリソースだけを作る。
 - Terraform で管理する。
 
-### 調査結果（2026-12-20 時点）
+構成の詳細、費用の内訳、採用しなかった構成と理由は `docs/infrastructure/infrastructure-architecture.md` を参照する。構成図は同じディレクトリの `infrastructure-architecture.png`（編集用は `.drawio`）にある。
 
-- Go のサーバーは Cloudflare Containers で動かせる。月 $5 の Workers Paid プランが必要で、プラン内の無料枠を超えた分は従量課金になる。
-- コンテナのディスクは標準では停止時に消えるため、DB はコンテナの外に置く必要がある。
-- Cloudflare が提供する DB は D1（SQLite 系）で、MySQL はない。Hyperdrive は外部の MySQL への接続を中継するもので、DB そのものは別途必要になる。
-- Terraform の Cloudflare プロバイダ 5.30.0 には Containers 用のリソースが見当たらない。コンテナのデプロイには Wrangler など別の手段を併用する必要がある。
-- アクセスがない間はコンテナを停止して費用を抑えるため、常時起動が前提のキューワーカーやスケジューラーは初期リリースでは使わない。
+### 構成（案A）
+
+| 役割 | リソース | 配置 |
+|---|---|---|
+| 入口 | CloudFront（定額 Free プラン、WAF とレート制限） | エッジ |
+| ロードバランサー | ALB（インターネット向け、ACM の証明書で HTTPS を終端） | パブリックサブネット |
+| アプリケーション | ECS on Fargate（ARM、タスク1つ） | パブリックサブネット |
+| DB | RDS for MySQL 9.7（db.t4g.micro、Single-AZ） | プライベートサブネット |
+| 設定値と秘密情報 | SSM Parameter Store | - |
+| CI/CD | GitHub Actions（OIDC で認証） → ECR → ECS | - |
+
+- 外から届く経路は CloudFront → ALB → ECS → RDS だけにする。ALB は CloudFront からだけ、ECS は ALB からだけ、RDS は ECS からだけ受信するようセキュリティグループで制限する。
+- 費用を抑えるため NAT Gateway は作らず、ECS はパブリックサブネットに置く。
+- 攻撃を受けても費用が増えないよう、ECS のタスク数は固定し自動スケーリングは使わない。
+- 本番の DB は開発環境と同じ MySQL 9.7 にする。
+- キューワーカーとスケジューラーは、使うジョブがないため初期リリースでは動かさない。
 
 ### 公開時に対応すること
 
 - `bootstrap/app.go` で信頼するプロキシを設定し、`r.IP()` が利用者の IP アドレスを返すことを確認する。設定しないと全員が同じ IP アドレスとして扱われ、第三者がログインの失敗を繰り返すだけで正しい利用者もログインできなくなる。
+  - 経路は CloudFront → ALB → アプリになる。ALB の `X-Forwarded-For` の処理を `preserve` にして、信頼するプロキシには ALB（VPC の CIDR）だけを指定する。初期設定の `append` のままだと、末尾に CloudFront のエッジサーバーの IP が追加され、それが利用者の IP とみなされる。
+  - この設定は、ALB がアプリに転送するのは自分の CloudFront を経由したリクエストだけ、という前提で成り立つ。ALB はパブリックサブネットにあるため、ネットワークだけではこれを保証できない。
+    - セキュリティグループで CloudFront のプレフィックスリストからの通信だけを許可する。ただし他人の CloudFront も通過する。
+    - CloudFront から秘密ヘッダーを付けて送り、ALB のリスナールールでヘッダーが一致したリクエストだけをターゲットに転送する。既定のルールは 403 を返す。
+    - 秘密ヘッダーの値は Git に置かず、Terraform の state の保存先を暗号化してアクセスを絞る。値は定期的に入れ替える。
 
-### 未決定
+### 構築の前に確認すること
 
-- 本番の DB。デプロイに着手する前に決める。
+- CloudFront の Free プランの利用枠（月 100万リクエスト、100GB）を超え続けたときの扱い。利用枠は上限ではなく、50%、80%、100% に達すると通知が来ることまでは確認済み。
+- Free プランの WAF で選べる AWS Managed Rules のルールグループ。WAF は5ルールまでで、IP ごとのレート制限、Amazon IP reputation list、Core rule set、Known bad inputs を使う想定。
+- 東京リージョンで MySQL 9.7.4 の db.t4g.micro を作れるか。
+- 未ログインの訪問者ごとに `sessions` テーブルへ行が作られるか。
