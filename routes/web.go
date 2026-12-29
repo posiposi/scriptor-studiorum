@@ -22,19 +22,25 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/", dashboard.Show).Name("dashboard")
-		route.Get("/categories", categories.Index).Name("categories.index")
-		route.Get("/categories/create", categories.Create).Name("categories.create")
-		route.Post("/categories", categories.Store).Name("categories.store")
-		route.Get("/categories/{category}/edit", categories.Edit).Name("categories.edit")
-		route.Put("/categories/{category}", categories.Update).Name("categories.update")
-		route.Delete("/categories/{category}", categories.Destroy).Name("categories.destroy")
-		route.Get("/study-records", studyrecords.Index).Name("study-records.index")
-		route.Get("/study-records/create", studyrecords.Create).Name("study-records.create")
-		route.Post("/study-records", studyrecords.Store).Name("study-records.store")
-		route.Get("/study-records/{study_record}/edit", studyrecords.Edit).Name("study-records.edit")
-		route.Put("/study-records/{study_record}", studyrecords.Update).Name("study-records.update")
-		route.Delete("/study-records/{study_record}", studyrecords.Destroy).Name("study-records.destroy")
 		route.Delete("/logout", sessions.Destroy).Name("logout")
+
+		route.Prefix("/categories").Name("categories.").Group(func(route *routing.Router) {
+			route.Get("/", categories.Index).Name("index")
+			route.Get("/create", categories.Create).Name("create")
+			route.Post("/", categories.Store).Name("store")
+			route.Get("/{category}/edit", categories.Edit).Name("edit")
+			route.Put("/{category}", categories.Update).Name("update")
+			route.Delete("/{category}", categories.Destroy).Name("destroy")
+		})
+
+		route.Prefix("/study-records").Name("study-records.").Group(func(route *routing.Router) {
+			route.Get("/", studyrecords.Index).Name("index")
+			route.Get("/create", studyrecords.Create).Name("create")
+			route.Post("/", studyrecords.Store).Name("store")
+			route.Get("/{study_record}/edit", studyrecords.Edit).Name("edit")
+			route.Put("/{study_record}", studyrecords.Update).Name("update")
+			route.Delete("/{study_record}", studyrecords.Destroy).Name("destroy")
+		})
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
