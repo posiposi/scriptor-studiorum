@@ -15,6 +15,7 @@ const (
 	maxStudyMinutes          = 24 * 60
 )
 
+// TODO: 個別エラー定義の別手法を検討すること
 var (
 	ErrStudyRecordNameRequired = errors.New("学習名を入力してください")
 	ErrStudyRecordNameTooLong  = errors.New("学習名は100文字以内で入力してください")
