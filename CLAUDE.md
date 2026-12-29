@@ -59,6 +59,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - DDD で設計、実装する。層の分け方は `docs/requirements.md` を参照する。
 - リポジトリ層は採用するが、メソッドと interface はユースケースで必要になったものだけを作る。全エンティティ共通の汎用リポジトリは作らない。
+- ハンドラはリソースごとに1パッケージとし、パッケージ内は1アクション1ファイルに分ける。
+  - ファイル名はアクション名に合わせる（`index.go`, `create.go`, `store.go`, `edit.go`, `update.go`, `destroy.go`）。
+  - 1つのアクションでしか使わない型や関数はそのアクションのファイルに置く。複数のアクションで共有するもの（入力の struct など）はパッケージ名のファイル（例: `handlers/categories/categories.go`）に置く。
+  - 1アクション1パッケージにはしない（パッケージ名が `index` や `store` で重複し、import の別名が必要になるため）。
 - スキルが案内する `actions/` と `support/` は使わず、ユースケースは `usecase/` に置く。ハンドラからモデルを直接操作しない。
 - エンティティと値オブジェクトは `domain/` 直下（`package domain`）に置く。
   - 複数の文脈の型が同じパッケージに同居するため、`Name` のような汎用的な名前は避けて `UserName` のように文脈を付ける。

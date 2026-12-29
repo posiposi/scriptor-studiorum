@@ -5,8 +5,6 @@ import (
 	"errors"
 
 	"go.laravel.com/auth"
-	"go.laravel.com/head"
-	"go.laravel.com/inertia"
 	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -41,12 +39,6 @@ func validEmail(_ context.Context, field validation.Field) error {
 	return nil
 }
 
-func Create(r *web.Request) *web.Response {
-	head.Merge(r, head.Head{Title: "ログイン"})
-
-	return inertia.Render("Sessions/Create", inertia.Props{})
-}
-
 func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[Login]()
 	if err != nil {
@@ -78,14 +70,4 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	return auth.RedirectIntendedRoute("dashboard")
-}
-
-func Destroy(r *web.Request) *web.Response {
-	if err := auth.Logout(r); err != nil {
-		return web.Fail(err)
-	}
-
-	inertia.ClearHistory(r)
-
-	return web.RedirectRoute("login")
 }
