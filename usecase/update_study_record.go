@@ -25,11 +25,11 @@ type UpdateStudyRecordInput struct {
 type UpdateStudyRecord struct {
 	finder     ownedStudyRecordFinder
 	updater    studyRecordUpdater
-	categories ownedCategoryChecker
+	categories categoryLister
 	clock      clock
 }
 
-func NewUpdateStudyRecord(finder ownedStudyRecordFinder, updater studyRecordUpdater, categories ownedCategoryChecker, clock clock) *UpdateStudyRecord {
+func NewUpdateStudyRecord(finder ownedStudyRecordFinder, updater studyRecordUpdater, categories categoryLister, clock clock) *UpdateStudyRecord {
 	return &UpdateStudyRecord{finder: finder, updater: updater, categories: categories, clock: clock}
 }
 
@@ -56,11 +56,11 @@ func (u *UpdateStudyRecord) Execute(ctx context.Context, input UpdateStudyRecord
 		return err
 	}
 
-	owned, err := u.categories.ExistsForUser(ctx, input.UserID, input.CategoryID)
+	categories, err := u.categories.ListByUser(ctx, input.UserID)
 	if err != nil {
 		return err
 	}
-	if !owned {
+	if !categories.Contains(input.CategoryID) {
 		return domain.ErrCategoryNotFound
 	}
 

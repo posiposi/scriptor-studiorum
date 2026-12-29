@@ -8,7 +8,7 @@ import (
 )
 
 type categoryLister interface {
-	ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.Category, error)
+	ListByUser(ctx context.Context, userID uuid.UUID) (domain.Categories, error)
 }
 
 type ListCategories struct {
