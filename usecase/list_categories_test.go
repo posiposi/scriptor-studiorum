@@ -12,12 +12,12 @@ import (
 )
 
 type fakeCategories struct {
-	categories []domain.Category
+	categories domain.Categories
 	err        error
 	gotUserID  uuid.UUID
 }
 
-func (f *fakeCategories) ListByUser(_ context.Context, userID uuid.UUID) ([]domain.Category, error) {
+func (f *fakeCategories) ListByUser(_ context.Context, userID uuid.UUID) (domain.Categories, error) {
 	f.gotUserID = userID
 	if f.err != nil {
 		return nil, f.err

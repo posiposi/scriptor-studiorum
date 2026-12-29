@@ -27,23 +27,6 @@ func (f *fakeStudyRecordSaver) Save(_ context.Context, record domain.StudyRecord
 	return nil
 }
 
-type fakeOwnedCategoryChecker struct {
-	owned         map[uuid.UUID]uuid.UUID
-	err           error
-	gotUserID     uuid.UUID
-	gotCategoryID uuid.UUID
-}
-
-func (f *fakeOwnedCategoryChecker) ExistsForUser(_ context.Context, userID, categoryID uuid.UUID) (bool, error) {
-	f.gotUserID = userID
-	f.gotCategoryID = categoryID
-	if f.err != nil {
-		return false, f.err
-	}
-
-	return f.owned[categoryID] == userID, nil
-}
-
 type fixedClock struct {
 	now time.Time
 }
@@ -54,12 +37,11 @@ func (c fixedClock) Now(context.Context) time.Time {
 
 func TestCreateStudyRecord(t *testing.T) {
 	errSave := errors.New("save failed")
-	errCheck := errors.New("check failed")
+	errList := errors.New("list failed")
 	userID := uuid.NewV7()
-	otherUserID := uuid.NewV7()
 	categoryID := uuid.NewV7()
 	otherCategoryID := uuid.NewV7()
-	owned := map[uuid.UUID]uuid.UUID{categoryID: userID, otherCategoryID: otherUserID}
+	owned := domain.Categories{{ID: categoryID, UserID: userID}}
 	now := time.Date(2026, 12, 21, 15, 0, 0, 0, time.UTC)
 	today := time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
 	valid := usecase.CreateStudyRecordInput{
@@ -79,7 +61,7 @@ func TestCreateStudyRecord(t *testing.T) {
 	testCases := []struct {
 		name      string
 		input     usecase.CreateStudyRecordInput
-		checkErr  error
+		listErr   error
 		saveErr   error
 		wantSaved []domain.StudyRecord
 		wantErr   error
@@ -113,14 +95,14 @@ func TestCreateStudyRecord(t *testing.T) {
 		{name: "メモが長すぎる", input: with(func(i *usecase.CreateStudyRecordInput) { i.Memo = strings.Repeat("あ", 2001) }), wantErr: domain.ErrStudyMemoTooLong},
 		{name: "他のユーザーのカテゴリ", input: with(func(i *usecase.CreateStudyRecordInput) { i.CategoryID = otherCategoryID }), wantErr: domain.ErrCategoryNotFound},
 		{name: "存在しないカテゴリ", input: with(func(i *usecase.CreateStudyRecordInput) { i.CategoryID = uuid.NewV7() }), wantErr: domain.ErrCategoryNotFound},
-		{name: "カテゴリの確認に失敗", input: valid, checkErr: errCheck, wantErr: errCheck},
+		{name: "カテゴリの取得に失敗", input: valid, listErr: errList, wantErr: errList},
 		{name: "保存に失敗", input: valid, saveErr: errSave, wantErr: errSave},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			records := &fakeStudyRecordSaver{err: tc.saveErr}
-			categories := &fakeOwnedCategoryChecker{owned: owned, err: tc.checkErr}
+			categories := &fakeCategories{categories: owned, err: tc.listErr}
 			createStudyRecord := usecase.NewCreateStudyRecord(records, categories, fixedClock{now: now})
 
 			err := createStudyRecord.Execute(t.Context(), tc.input)
@@ -130,6 +112,9 @@ func TestCreateStudyRecord(t *testing.T) {
 			}
 			if !reflect.DeepEqual(records.saved, tc.wantSaved) {
 				t.Errorf("saved = %+v, want %+v", records.saved, tc.wantSaved)
+			}
+			if tc.wantErr == nil && categories.gotUserID != userID {
+				t.Errorf("ListByUser() userID = %v, want %v", categories.gotUserID, userID)
 			}
 		})
 	}

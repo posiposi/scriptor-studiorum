@@ -12,10 +12,6 @@ type studyRecordSaver interface {
 	Save(ctx context.Context, record domain.StudyRecord) error
 }
 
-type ownedCategoryChecker interface {
-	ExistsForUser(ctx context.Context, userID, categoryID uuid.UUID) (bool, error)
-}
-
 type clock interface {
 	Now(ctx context.Context) time.Time
 }
@@ -31,11 +27,11 @@ type CreateStudyRecordInput struct {
 
 type CreateStudyRecord struct {
 	studyRecords studyRecordSaver
-	categories   ownedCategoryChecker
+	categories   categoryLister
 	clock        clock
 }
 
-func NewCreateStudyRecord(studyRecords studyRecordSaver, categories ownedCategoryChecker, clock clock) *CreateStudyRecord {
+func NewCreateStudyRecord(studyRecords studyRecordSaver, categories categoryLister, clock clock) *CreateStudyRecord {
 	return &CreateStudyRecord{studyRecords: studyRecords, categories: categories, clock: clock}
 }
 
@@ -57,11 +53,11 @@ func (c *CreateStudyRecord) Execute(ctx context.Context, input CreateStudyRecord
 		return err
 	}
 
-	owned, err := c.categories.ExistsForUser(ctx, input.UserID, input.CategoryID)
+	categories, err := c.categories.ListByUser(ctx, input.UserID)
 	if err != nil {
 		return err
 	}
-	if !owned {
+	if !categories.Contains(input.CategoryID) {
 		return domain.ErrCategoryNotFound
 	}
 

@@ -29,14 +29,14 @@ func (f *fakeStudyRecordUpdater) Update(_ context.Context, record domain.StudyRe
 
 func TestUpdateStudyRecord(t *testing.T) {
 	errFind := errors.New("find failed")
-	errCheck := errors.New("check failed")
+	errList := errors.New("list failed")
 	errUpdate := errors.New("update failed")
 	userID := uuid.NewV7()
 	otherUserID := uuid.NewV7()
 	categoryID := uuid.NewV7()
 	newCategoryID := uuid.NewV7()
 	otherCategoryID := uuid.NewV7()
-	owned := map[uuid.UUID]uuid.UUID{categoryID: userID, newCategoryID: userID, otherCategoryID: otherUserID}
+	owned := domain.Categories{{ID: categoryID, UserID: userID}, {ID: newCategoryID, UserID: userID}}
 	now := time.Date(2026, 12, 21, 15, 0, 0, 0, time.UTC)
 	today := time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
 	record := domain.StudyRecord{
@@ -69,7 +69,7 @@ func TestUpdateStudyRecord(t *testing.T) {
 		name        string
 		input       usecase.UpdateStudyRecordInput
 		findErr     error
-		checkErr    error
+		listErr     error
 		updateErr   error
 		wantUpdated []domain.StudyRecord
 		wantErr     error
@@ -108,17 +108,18 @@ func TestUpdateStudyRecord(t *testing.T) {
 		{name: "他のユーザーのカテゴリ", input: with(func(i *usecase.UpdateStudyRecordInput) { i.CategoryID = otherCategoryID }), wantErr: domain.ErrCategoryNotFound},
 		{name: "存在しないカテゴリ", input: with(func(i *usecase.UpdateStudyRecordInput) { i.CategoryID = uuid.NewV7() }), wantErr: domain.ErrCategoryNotFound},
 		{name: "学習記録の取得に失敗", input: valid, findErr: errFind, wantErr: errFind},
-		{name: "カテゴリの確認に失敗", input: valid, checkErr: errCheck, wantErr: errCheck},
+		{name: "カテゴリの取得に失敗", input: valid, listErr: errList, wantErr: errList},
 		{name: "更新に失敗", input: valid, updateErr: errUpdate, wantErr: errUpdate},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			updater := &fakeStudyRecordUpdater{err: tc.updateErr}
+			categories := &fakeCategories{categories: owned, err: tc.listErr}
 			updateStudyRecord := usecase.NewUpdateStudyRecord(
 				&fakeOwnedStudyRecordFinder{records: records, err: tc.findErr},
 				updater,
-				&fakeOwnedCategoryChecker{owned: owned, err: tc.checkErr},
+				categories,
 				fixedClock{now: now},
 			)
 
@@ -129,6 +130,9 @@ func TestUpdateStudyRecord(t *testing.T) {
 			}
 			if !reflect.DeepEqual(updater.updated, tc.wantUpdated) {
 				t.Errorf("updated = %+v, want %+v", updater.updated, tc.wantUpdated)
+			}
+			if tc.wantErr == nil && categories.gotUserID != userID {
+				t.Errorf("ListByUser() userID = %v, want %v", categories.gotUserID, userID)
 			}
 		})
 	}
