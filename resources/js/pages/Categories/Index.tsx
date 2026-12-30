@@ -1,5 +1,6 @@
-import { Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 
+import CategoryFields from '../../components/CategoryFields';
 import AppLayout from '../../layouts/AppLayout';
 
 interface Category {
@@ -15,14 +16,23 @@ interface Props {
 export default function Index({ categories, errors }: Props) {
     return (
         <AppLayout title="カテゴリ">
-            <div>
-                <Link
-                    href="/categories/create"
-                    className="inline-block rounded-md bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-300"
-                >
-                    カテゴリを登録
-                </Link>
-            </div>
+            <Form action="/categories" method="post" resetOnSuccess noValidate className="grid max-w-md gap-5">
+                {({ errors, processing }) => (
+                    <>
+                        <CategoryFields error={errors.name} />
+
+                        <div>
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="rounded-md bg-zinc-100 px-4 py-2 font-medium text-zinc-900 hover:bg-zinc-300 disabled:opacity-50"
+                            >
+                                登録
+                            </button>
+                        </div>
+                    </>
+                )}
+            </Form>
             {errors.category && (
                 <p role="alert" className="text-sm text-red-400">
                     {errors.category}
@@ -39,10 +49,7 @@ export default function Index({ categories, errors }: Props) {
                         >
                             <span className="break-all">{category.name}</span>
                             <div className="flex gap-4 text-sm">
-                                <Link
-                                    href={`/categories/${category.id}/edit`}
-                                    className="text-zinc-400 hover:text-zinc-100"
-                                >
+                                <Link href={`/categories/${category.id}`} className="text-zinc-400 hover:text-zinc-100">
                                     編集
                                 </Link>
                                 <Link

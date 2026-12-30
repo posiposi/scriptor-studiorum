@@ -21,7 +21,7 @@ import (
 // 日本時間では 2026-12-22 00:00
 var japanMidnight = time.Date(2026, 12, 21, 15, 0, 0, 0, time.UTC)
 
-func TestStudyRecordsCreate(t *testing.T) {
+func TestStudyRecordsIndexProvidesFormOptions(t *testing.T) {
 	testCases := []struct {
 		name      string
 		own       []string
@@ -45,9 +45,9 @@ func TestStudyRecordsCreate(t *testing.T) {
 				client.Create(factories.Category.For("user", other), func(c *models.Category) { c.Name = name })
 			}
 
-			client.TravelTo(japanMidnight).ActingAs(&user).Get("/study-records/create").
+			client.TravelTo(japanMidnight).ActingAs(&user).Get("/study-records").
 				AssertOK().
-				AssertInertia("StudyRecords/Create").
+				AssertInertia("StudyRecords/Index").
 				AssertInertiaMatches(func(props *webtest.JSON) {
 					props.Count("categories", len(tc.wantNames)).Equals("today", "2026-12-22")
 					for i, name := range tc.wantNames {
@@ -120,7 +120,7 @@ func TestStudyRecordsStore(t *testing.T) {
 			category := client.Create(factories.Category.For("user", user))
 			tc.input.Set("category_id", category.ID.String())
 
-			client.TravelTo(japanMidnight).ActingAs(&user).From("/study-records/create").
+			client.TravelTo(japanMidnight).ActingAs(&user).From("/study-records").
 				Post("/study-records", tc.input).
 				AssertRedirect("/study-records")
 
@@ -183,9 +183,9 @@ func TestStudyRecordsStoreRejectsInvalidInput(t *testing.T) {
 			input := maps.Clone(tc.input)
 			input.Set("category_id", categoryIDs[tc.category])
 
-			client.TravelTo(japanMidnight).ActingAs(&user).From("/study-records/create").
+			client.TravelTo(japanMidnight).ActingAs(&user).From("/study-records").
 				Post("/study-records", input).
-				AssertRedirect("/study-records/create").
+				AssertRedirect("/study-records").
 				AssertInvalidMessage(tc.wantField, tc.wantError)
 
 			client.AssertDatabaseEmpty("study_records")
@@ -227,7 +227,6 @@ func TestStudyRecordsCreateRequiresLogin(t *testing.T) {
 		name    string
 		request func(client *laraveltest.Client) *webtest.Response
 	}{
-		{name: "登録画面", request: func(client *laraveltest.Client) *webtest.Response { return client.Get("/study-records/create") }},
 		{name: "登録", request: func(client *laraveltest.Client) *webtest.Response {
 			return client.Post("/study-records", url.Values{"name": {"A Tour of Go"}})
 		}},

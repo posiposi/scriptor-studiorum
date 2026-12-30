@@ -13,7 +13,7 @@ import (
 	"app/services"
 )
 
-func Edit(r *web.Request) *web.Response {
+func Show(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "カテゴリの編集"})
 
 	id, ok := categoryID(r)
@@ -28,7 +28,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Categories/Edit", inertia.Props{
+	return inertia.Render("Categories/Show", inertia.Props{
 		"category": category{ID: c.ID, Name: c.Name.String()},
 	})
 }

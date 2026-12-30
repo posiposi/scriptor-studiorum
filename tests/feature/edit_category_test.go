@@ -30,14 +30,14 @@ func assertCategoryName(t *testing.T, client *laraveltest.Client, category model
 	}
 }
 
-func TestCategoriesEdit(t *testing.T) {
+func TestCategoriesShow(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 	category := createNamedCategory(client, user, "Go")
 
-	client.ActingAs(&user).Get("/categories/" + category.ID.String() + "/edit").
+	client.ActingAs(&user).Get("/categories/" + category.ID.String()).
 		AssertOK().
-		AssertInertia("Categories/Edit").
+		AssertInertia("Categories/Show").
 		AssertInertiaMatches(func(props *webtest.JSON) {
 			props.Equals("category.id", category.ID.String()).Equals("category.name", "Go")
 		})
@@ -76,7 +76,7 @@ func TestCategoriesUpdate(t *testing.T) {
 			}
 			path := "/categories/" + category.ID.String()
 
-			client.ActingAs(&user).From(path+"/edit").
+			client.ActingAs(&user).From(path).
 				Put(path, url.Values{"name": {tc.input}}).
 				AssertRedirect("/categories")
 
@@ -110,9 +110,9 @@ func TestCategoriesUpdateRejectsInvalidName(t *testing.T) {
 			}
 			path := "/categories/" + category.ID.String()
 
-			client.ActingAs(&user).From(path+"/edit").
+			client.ActingAs(&user).From(path).
 				Put(path, url.Values{"name": {tc.input}}).
-				AssertRedirect(path+"/edit").
+				AssertRedirect(path).
 				AssertInvalidMessage("name", tc.wantError)
 
 			assertCategoryName(t, client, category, "Go")
@@ -149,7 +149,7 @@ func TestCategoriesDestroyRejectsCategoryInUse(t *testing.T) {
 
 func TestCategoriesRejectsUnownedCategory(t *testing.T) {
 	requests := map[string]func(client *laraveltest.Client, path string) *webtest.Response{
-		"編集画面": func(client *laraveltest.Client, path string) *webtest.Response { return client.Get(path + "/edit") },
+		"編集画面": func(client *laraveltest.Client, path string) *webtest.Response { return client.Get(path) },
 		"更新": func(client *laraveltest.Client, path string) *webtest.Response {
 			return client.Put(path, url.Values{"name": {"英語"}})
 		},
@@ -192,7 +192,7 @@ func TestCategoriesEditRequiresLogin(t *testing.T) {
 		name    string
 		request func(client *laraveltest.Client, path string) *webtest.Response
 	}{
-		{name: "編集画面", request: func(client *laraveltest.Client, path string) *webtest.Response { return client.Get(path + "/edit") }},
+		{name: "編集画面", request: func(client *laraveltest.Client, path string) *webtest.Response { return client.Get(path) }},
 		{name: "更新", request: func(client *laraveltest.Client, path string) *webtest.Response {
 			return client.Put(path, url.Values{"name": {"英語"}})
 		}},

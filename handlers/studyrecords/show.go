@@ -25,7 +25,7 @@ type editableStudyRecord struct {
 	Memo            string    `json:"memo"`
 }
 
-func Edit(r *web.Request) *web.Response {
+func Show(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "学習記録の編集"})
 
 	id, ok := studyRecordID(r)
@@ -45,7 +45,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("StudyRecords/Edit", inertia.Props{
+	return inertia.Render("StudyRecords/Show", inertia.Props{
 		"studyRecord": editableStudyRecord{
 			ID:              record.ID,
 			Name:            record.Name.String(),

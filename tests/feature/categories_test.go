@@ -66,13 +66,6 @@ func TestCategoriesIndexRequiresLogin(t *testing.T) {
 	tests.New(t).Get("/categories").AssertRedirect("/login")
 }
 
-func TestCategoriesCreate(t *testing.T) {
-	client := tests.New(t)
-	user := client.Create(factories.User)
-
-	client.ActingAs(&user).Get("/categories/create").AssertOK().AssertInertia("Categories/Create")
-}
-
 func TestCategoriesStore(t *testing.T) {
 	testCases := []struct {
 		name      string
@@ -112,10 +105,10 @@ func TestCategoriesStore(t *testing.T) {
 				client.Create(factories.Category.For("user", other), func(c *models.Category) { c.Name = name })
 			}
 
-			res := client.ActingAs(&user).From("/categories/create").Post("/categories", url.Values{"name": {tc.input}})
+			res := client.ActingAs(&user).From("/categories").Post("/categories", url.Values{"name": {tc.input}})
 
 			if tc.wantError != "" {
-				res.AssertRedirect("/categories/create").AssertInvalidMessage("name", tc.wantError)
+				res.AssertRedirect("/categories").AssertInvalidMessage("name", tc.wantError)
 				client.AssertDatabaseCount("categories", len(tc.own)+len(tc.others))
 				return
 			}
@@ -139,7 +132,6 @@ func TestCategoriesCreateRequiresLogin(t *testing.T) {
 		name    string
 		request func(client *laraveltest.Client) *webtest.Response
 	}{
-		{name: "登録画面", request: func(client *laraveltest.Client) *webtest.Response { return client.Get("/categories/create") }},
 		{name: "登録", request: func(client *laraveltest.Client) *webtest.Response {
 			return client.Post("/categories", url.Values{"name": {"Go"}})
 		}},

@@ -9,7 +9,7 @@ interface Props {
     today: string;
 }
 
-export default function Edit({ studyRecord, categories, today }: Props) {
+export default function Show({ studyRecord, categories, today }: Props) {
     return (
         <AppLayout title="学習記録の編集">
             <Form action={`/study-records/${studyRecord.id}`} method="put" noValidate className="grid max-w-md gap-5">

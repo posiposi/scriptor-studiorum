@@ -4,11 +4,13 @@ import (
 	"time"
 	"uuid"
 
+	"go.laravel.com/date"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/pagination"
 	"go.laravel.com/web"
 
+	"app/domain"
 	"app/models"
 	"app/services"
 	"app/usecase"
@@ -50,7 +52,14 @@ func Index(r *web.Request) *web.Response {
 		})
 	}
 
+	categories, err := categoryOptions(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("StudyRecords/Index", inertia.Props{
 		"studyRecords": pagination.New(studyRecords, list.Total, page),
+		"categories":   categories,
+		"today":        domain.TodayInJapan(date.Now(r)).Format(time.DateOnly),
 	})
 }
