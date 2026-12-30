@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/webtest"
 
 	"app/database/factories"
 	"app/models"
@@ -202,4 +203,33 @@ func TestLogout(t *testing.T) {
 	client.Delete("/logout").AssertRedirect("/login").AssertGuest()
 
 	client.Get("/").AssertRedirect("/login")
+}
+
+func TestVerbPathsAreNotFound(t *testing.T) {
+	get := func(path string) func(client *laraveltest.Client) *webtest.Response {
+		return func(client *laraveltest.Client) *webtest.Response { return client.Get(path) }
+	}
+
+	testCases := []struct {
+		name     string
+		request  func(client *laraveltest.Client) *webtest.Response
+		loggedIn bool
+	}{
+		{name: "カテゴリの登録画面", request: get("/categories/create"), loggedIn: true},
+		{name: "カテゴリの編集画面", request: get("/categories/" + missingID + "/edit"), loggedIn: true},
+		{name: "学習記録の登録画面", request: get("/study-records/create"), loggedIn: true},
+		{name: "学習記録の編集画面", request: get("/study-records/" + missingID + "/edit"), loggedIn: true},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			client := tests.New(t)
+			if tc.loggedIn {
+				user := client.Create(factories.User)
+				client = client.ActingAs(&user)
+			}
+
+			tc.request(client).AssertNotFound()
+		})
+	}
 }

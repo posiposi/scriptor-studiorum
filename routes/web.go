@@ -26,18 +26,16 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Prefix("/categories").Name("categories.").Group(func(route *routing.Router) {
 			route.Get("/", categories.Index).Name("index")
-			route.Get("/create", categories.Create).Name("create")
 			route.Post("/", categories.Store).Name("store")
-			route.Get("/{category}/edit", categories.Edit).Name("edit")
+			route.Get("/{category}", categories.Show).Name("show")
 			route.Put("/{category}", categories.Update).Name("update")
 			route.Delete("/{category}", categories.Destroy).Name("destroy")
 		})
 
 		route.Prefix("/study-records").Name("study-records.").Group(func(route *routing.Router) {
 			route.Get("/", studyrecords.Index).Name("index")
-			route.Get("/create", studyrecords.Create).Name("create")
 			route.Post("/", studyrecords.Store).Name("store")
-			route.Get("/{study_record}/edit", studyrecords.Edit).Name("edit")
+			route.Get("/{study_record}", studyrecords.Show).Name("show")
 			route.Put("/{study_record}", studyrecords.Update).Name("update")
 			route.Delete("/{study_record}", studyrecords.Destroy).Name("destroy")
 		})

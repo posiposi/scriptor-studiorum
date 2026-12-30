@@ -40,7 +40,7 @@ func unchangedStudyRecord(record models.StudyRecord) db.Values {
 	}
 }
 
-func TestStudyRecordsEdit(t *testing.T) {
+func TestStudyRecordsShow(t *testing.T) {
 	testCases := []struct {
 		name string
 		memo *string
@@ -64,9 +64,9 @@ func TestStudyRecordsEdit(t *testing.T) {
 				r.Memo = tc.memo
 			})
 
-			client.TravelTo(japanMidnight).ActingAs(&user).Get("/study-records/" + record.ID.String() + "/edit").
+			client.TravelTo(japanMidnight).ActingAs(&user).Get("/study-records/" + record.ID.String()).
 				AssertOK().
-				AssertInertia("StudyRecords/Edit").
+				AssertInertia("StudyRecords/Show").
 				AssertInertiaMatches(func(props *webtest.JSON) {
 					props.Equals("studyRecord.id", record.ID.String()).
 						Equals("studyRecord.name", "A Tour of Go").
@@ -122,7 +122,7 @@ func TestStudyRecordsUpdate(t *testing.T) {
 			record := createEditableStudyRecord(client, user, category)
 			tc.input.Set("category_id", newCategory.ID.String())
 
-			client.TravelTo(japanMidnight).ActingAs(&user).From("/study-records/"+record.ID.String()+"/edit").
+			client.TravelTo(japanMidnight).ActingAs(&user).From("/study-records/"+record.ID.String()).
 				Put("/study-records/"+record.ID.String(), tc.input).
 				AssertRedirect("/study-records")
 
@@ -182,7 +182,7 @@ func TestStudyRecordsUpdateRejectsInvalidInput(t *testing.T) {
 			}
 			input := maps.Clone(tc.input)
 			input.Set("category_id", categoryIDs[tc.category])
-			editPath := "/study-records/" + record.ID.String() + "/edit"
+			editPath := "/study-records/" + record.ID.String()
 
 			client.TravelTo(japanMidnight).ActingAs(&user).From(editPath).
 				Put("/study-records/"+record.ID.String(), input).
@@ -211,7 +211,7 @@ func TestStudyRecordsDestroy(t *testing.T) {
 func TestStudyRecordsRejectsUnownedRecord(t *testing.T) {
 	requests := map[string]func(client *laraveltest.Client, path, categoryID string) *webtest.Response{
 		"編集画面": func(client *laraveltest.Client, path, _ string) *webtest.Response {
-			return client.Get(path + "/edit")
+			return client.Get(path)
 		},
 		"更新": func(client *laraveltest.Client, path, categoryID string) *webtest.Response {
 			return client.Put(path, url.Values{
@@ -266,7 +266,7 @@ func TestStudyRecordsEditRequiresLogin(t *testing.T) {
 		name    string
 		request func(client *laraveltest.Client, path string) *webtest.Response
 	}{
-		{name: "編集画面", request: func(client *laraveltest.Client, path string) *webtest.Response { return client.Get(path + "/edit") }},
+		{name: "編集画面", request: func(client *laraveltest.Client, path string) *webtest.Response { return client.Get(path) }},
 		{name: "更新", request: func(client *laraveltest.Client, path string) *webtest.Response {
 			return client.Put(path, url.Values{"name": {"Effective Go"}})
 		}},

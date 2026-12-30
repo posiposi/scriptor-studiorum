@@ -1,6 +1,7 @@
-import { Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 
 import Pagination from '../../components/Pagination';
+import StudyRecordFields, { type CategoryOption } from '../../components/StudyRecordFields';
 import AppLayout from '../../layouts/AppLayout';
 import type { Paginator } from '../../types/pagination';
 
@@ -15,6 +16,8 @@ interface StudyRecord {
 
 interface Props {
     studyRecords: Paginator<StudyRecord>;
+    categories: CategoryOption[];
+    today: string;
 }
 
 function formatDuration(minutes: number) {
@@ -27,17 +30,53 @@ function formatDuration(minutes: number) {
     return rest === 0 ? `${hours}時間` : `${hours}時間${rest}分`;
 }
 
-export default function Index({ studyRecords }: Props) {
+function StoreForm({ categories, today }: { categories: CategoryOption[]; today: string }) {
+    if (categories.length === 0) {
+        return (
+            <div className="grid gap-4 text-sm text-zinc-400">
+                <p>学習記録を登録するには分野となるカテゴリが必要です。先にカテゴリを登録してください。</p>
+                <div>
+                    <Link
+                        href="/categories"
+                        className="inline-block rounded-md bg-zinc-100 px-4 py-2 font-medium text-zinc-900 hover:bg-zinc-300"
+                    >
+                        カテゴリを登録
+                    </Link>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <Form action="/study-records" method="post" resetOnSuccess noValidate className="grid max-w-md gap-5">
+            {({ errors, processing }) => (
+                <>
+                    <StudyRecordFields
+                        categories={categories}
+                        today={today}
+                        defaults={{ name: '', studied_on: today, duration_minutes: '', category_id: '', memo: '' }}
+                        errors={errors}
+                    />
+
+                    <div>
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="rounded-md bg-zinc-100 px-4 py-2 font-medium text-zinc-900 hover:bg-zinc-300 disabled:opacity-50"
+                        >
+                            登録
+                        </button>
+                    </div>
+                </>
+            )}
+        </Form>
+    );
+}
+
+export default function Index({ studyRecords, categories, today }: Props) {
     return (
         <AppLayout title="学習記録">
-            <div>
-                <Link
-                    href="/study-records/create"
-                    className="inline-block rounded-md bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-300"
-                >
-                    学習記録を登録
-                </Link>
-            </div>
+            <StoreForm categories={categories} today={today} />
             {studyRecords.total === 0 ? (
                 <p className="text-sm text-zinc-400">学習記録はまだありません。</p>
             ) : studyRecords.data.length === 0 ? (
@@ -65,7 +104,7 @@ export default function Index({ studyRecords }: Props) {
                                 )}
                                 <div className="flex gap-4 text-sm">
                                     <Link
-                                        href={`/study-records/${record.id}/edit`}
+                                        href={`/study-records/${record.id}`}
                                         className="text-zinc-400 hover:text-zinc-100"
                                     >
                                         編集

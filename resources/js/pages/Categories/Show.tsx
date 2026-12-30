@@ -10,7 +10,7 @@ interface Props {
     };
 }
 
-export default function Edit({ category }: Props) {
+export default function Show({ category }: Props) {
     return (
         <AppLayout title="カテゴリの編集">
             <Form action={`/categories/${category.id}`} method="put" noValidate className="grid max-w-md gap-5">
