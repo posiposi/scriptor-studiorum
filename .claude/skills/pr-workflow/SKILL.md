@@ -1,15 +1,14 @@
 ---
 name: pr-workflow
-description: 実装内容をこまめに commit し、ユーザーの push 後に GitHub MCP サーバーで PR を作成し、/code-review（medium）の指摘を指摘ごとの commit で修正して再レビューを繰り返す。実装から PR のレビュー対応までを一続きで進めるときに使う。
+description: 実装内容をこまめに commit し、ユーザーの許可を得て push した後に GitHub MCP サーバーで PR を作成し、/code-review（medium）の指摘を指摘ごとの commit で修正して再レビューを最大 3 回繰り返す。ユーザーが実装から PR 作成までを依頼したときや、dev-flow スキルが実装を終えた後に使う。単発の commit や PR の参照だけのときには使わない。
 argument-hint: "[実装内容や Issue 番号]"
-disable-model-invocation: true
 ---
 
 # commit から PR 作成、レビュー修正までの手順
 
 対象の作業: $ARGUMENTS
 
-push はユーザーが行う。Claude は `git push` を実行せず、push が必要な場面では依頼して報告を待つ。PR の作成や参照は GitHub MCP サーバー（`mcp__github__*`）で行い、Claude が自分で `gh` コマンドを実行しない。ただし `/code-review` が PR の差分の取得などで内部的に `gh` を使うのは妨げない。
+push は Claude が `git push` で行う。`.claude/settings.json` で `git push` を `ask` にしているため、実行するたびにユーザーが確認のプロンプトで許可するかを判断する。許可されなかったら次へ進まず、理由をユーザーに確認する。PR の作成や参照は GitHub MCP サーバー（`mcp__github__*`）で行い、Claude が自分で `gh` コマンドを実行しない。ただし `/code-review` が PR の差分の取得などで内部的に `gh` を使うのは妨げない。
 
 ## 1. 実装と commit
 
@@ -28,17 +27,13 @@ push はユーザーが行う。Claude は `git push` を実行せず、push が
    - 本文: 理由や仕様の要点を 1〜2 文で書く。句読点は CLAUDE.md の規則に従う。
    - 末尾にシステムが指示する `Co-Authored-By` 行を付ける。
 
-## 2. push の依頼
+## 2. push
 
-実装が完了したら `git fetch origin main` の後に作成した commit の一覧（`git log --oneline origin/main..HEAD`）を示し、push を依頼する。
-
-> 実装が完了しました。`git push -u origin <ブランチ名>` で push してください。完了したら教えてください。
-
-ユーザーから完了の報告があるまで次へ進まない。
+実装が完了したら `git fetch origin main` の後に作成した commit の一覧（`git log --oneline origin/main..HEAD`）を示し、`git push -u origin <ブランチ名>` を実行する。一覧を先に示すのは、ユーザーが何を push するかを見てからプロンプトで判断できるようにするため。
 
 ## 3. PR の作成
 
-1. `git fetch origin <ブランチ名>` の後に `git rev-parse HEAD origin/<ブランチ名>` で両者が一致することを確認する。一致しなければ push が済んでいない旨を伝えて再度依頼する。
+1. `git fetch origin <ブランチ名>` の後に `git rev-parse HEAD origin/<ブランチ名>` で両者が一致することを確認する。一致しなければ push が失敗している可能性があるので、原因を調べてユーザーに伝える。
 2. owner と repo は `git remote get-url origin` から取得する。
 3. `mcp__github__list_pull_requests`（`head: <owner>:<ブランチ名>`）で同じブランチの PR が既にないか確認する。あればそれを使う。
 4. `.github/pull_request_template.md` や `.github/PULL_REQUEST_TEMPLATE/` があればその構成に従う。
@@ -49,12 +44,14 @@ push はユーザーが行う。Claude は `git push` を実行せず、push が
 
 ## 4. レビューと修正のループ
 
-1. `mcp__github__pull_request_read` で PR 本文を読み、「修正しない指摘」節があれば把握する。その後に Skill ツールで `code-review` を引数 `medium <PR番号>` で実行する。effort は `medium` に固定する。
+修正のループは最大 3 回とする。3 回目の修正を push したら再レビューせずに終了し、その時点で残っている指摘は扱わない。同じ箇所への指摘が続いてループが終わらなくなるのを防ぐため。何回目かは PR 本文の「レビュー対応」節で数える。
+
+1. `mcp__github__pull_request_read` で PR 本文を読み、「修正しない指摘」節と「レビュー対応」節があれば把握する。その後に Skill ツールで `code-review` を引数 `medium <PR番号>` で実行する。effort は `medium` に固定する。
 2. 指摘がなければ「指摘なし」と PR の URL を報告して終了する。以前のレビューでユーザーが修正しないと判断した指摘と同じものしか出なかった場合も、その旨を添えて終了する。
 3. 指摘があれば一覧にしてユーザーに示し、すべて修正する。
    - 1 つの指摘につき 1 つの commit にする。どの commit がどの指摘への対応かを追えるようにするため。
    - commit メッセージの 1 行目には何を直したか（例: 「範囲外のページで学習記録がないと誤って表示しない」）を書き、本文に指摘の内容と直した理由を書く。
    - 修正にも TDD を適用し、可能なら指摘の不具合を再現するテストを先に書く。
    - 指摘が誤りだと判断した場合も黙って飛ばさない。修正せずに根拠を添えてユーザーに伝え、判断を仰ぐ。回答を受けるまで手順 4-4 以降に進まず、修正するよう指示されたら他の指摘と同じく commit する。ユーザーが修正しないと判断した指摘は `mcp__github__update_pull_request` で PR 本文の「修正しない指摘」節に理由とともに追記し、以降のレビューで再び出ても修正対象にしない。記録を PR 本文に置くのは、会話の圧縮やセッションの再開で記憶が失われても参照できるようにするため。レビューは同じ誤検知を繰り返し出しうるため、これがないとループが終わらない。
-4. 全指摘の修正が終わったら、指摘と対応する commit の対応表を示して push を依頼する（手順 2 と同じ形）。
-5. push 完了の報告を受けたら手順 3-1 と同じ方法で push を確認し、手順 4-1 に戻って再度レビューする。修正対象の指摘が出なくなるまで繰り返す。すべての指摘についてユーザーの判断を得たうえで修正した commit がない場合は push するものがないので、push を依頼せず手順 4-2 に従って終了する。
+4. 全指摘の修正が終わったら、指摘と対応する commit の対応表を示して push する（手順 2 と同じ形）。同じ対応表を `mcp__github__update_pull_request` で PR 本文の「レビュー対応」節に「N 回目」の見出しを付けて追記する。
+5. push したら手順 3-1 と同じ方法で push を確認する。3 回目の修正だった場合は再レビューせず、PR の URL と上限に達したため終了する旨を報告して終了する。それ以外は手順 4-1 に戻って再度レビューする。すべての指摘についてユーザーの判断を得たうえで修正した commit がない場合は push するものがないので、push せず手順 4-2 に従って終了する。

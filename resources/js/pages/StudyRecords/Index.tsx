@@ -1,4 +1,5 @@
 import { Form, Link } from '@inertiajs/react';
+import { useRef } from 'react';
 
 import Pagination from '../../components/Pagination';
 import StudyRecordFields, { type CategoryOption } from '../../components/StudyRecordFields';
@@ -30,7 +31,15 @@ function formatDuration(minutes: number) {
     return rest === 0 ? `${hours}時間` : `${hours}時間${rest}分`;
 }
 
-function StoreForm({ categories, today }: { categories: CategoryOption[]; today: string }) {
+function StoreForm({
+    categories,
+    today,
+    onSuccess,
+}: {
+    categories: CategoryOption[];
+    today: string;
+    onSuccess: () => void;
+}) {
     if (categories.length === 0) {
         return (
             <div className="grid gap-4 text-sm text-zinc-400">
@@ -48,7 +57,14 @@ function StoreForm({ categories, today }: { categories: CategoryOption[]; today:
     }
 
     return (
-        <Form action="/study-records" method="post" resetOnSuccess noValidate className="grid max-w-md gap-5">
+        <Form
+            action="/study-records"
+            method="post"
+            resetOnSuccess
+            onSuccess={onSuccess}
+            noValidate
+            className="grid gap-5"
+        >
             {({ errors, processing }) => (
                 <>
                     <StudyRecordFields
@@ -73,16 +89,91 @@ function StoreForm({ categories, today }: { categories: CategoryOption[]; today:
     );
 }
 
+function StoreDialog({ categories, today }: { categories: CategoryOption[]; today: string }) {
+    const dialogRef = useRef<HTMLDialogElement>(null);
+
+    function open() {
+        dialogRef.current?.showModal();
+        // StudyRecordFields の autoFocus は描画時にしか効かず、閉じたダイアログ内では無効なため
+        document.getElementById('name')?.focus();
+    }
+
+    function close() {
+        dialogRef.current?.close();
+    }
+
+    return (
+        <div className="flex justify-end">
+            <button
+                type="button"
+                onClick={open}
+                aria-label="学習記録を登録"
+                title="学習記録を登録"
+                aria-haspopup="dialog"
+                className="rounded-md bg-zinc-100 p-2 text-zinc-900 hover:bg-zinc-300"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                    className="size-5"
+                >
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+            </button>
+            <dialog
+                ref={dialogRef}
+                aria-labelledby="store-dialog-title"
+                className="m-auto w-full max-w-md rounded-lg border border-zinc-700 bg-zinc-900 p-6 text-zinc-100 backdrop:bg-black/60"
+            >
+                <div className="mb-5 flex items-center justify-between gap-4">
+                    <h2 id="store-dialog-title" className="text-lg font-semibold">
+                        学習記録を登録
+                    </h2>
+                    <button
+                        type="button"
+                        onClick={close}
+                        aria-label="閉じる"
+                        className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            aria-hidden="true"
+                            className="size-5"
+                        >
+                            <path d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                    </button>
+                </div>
+                <StoreForm categories={categories} today={today} onSuccess={close} />
+            </dialog>
+        </div>
+    );
+}
+
 export default function Index({ studyRecords, categories, today }: Props) {
     return (
         <AppLayout title="学習記録">
-            <StoreForm categories={categories} today={today} />
+            <StoreDialog categories={categories} today={today} />
             {studyRecords.total === 0 ? (
                 <p className="text-sm text-zinc-400">学習記録はまだありません。</p>
             ) : studyRecords.data.length === 0 ? (
                 <div className="flex flex-wrap items-center gap-4 text-sm text-zinc-400">
                     <p>このページに学習記録はありません。</p>
-                    <Link href={studyRecords.first_page_url} className="text-zinc-100 underline hover:text-zinc-300">
+                    <Link
+                        href={studyRecords.first_page_url}
+                        preserveState
+                        className="text-zinc-100 underline hover:text-zinc-300"
+                    >
                         1ページ目へ
                     </Link>
                 </div>
