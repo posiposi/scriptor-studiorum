@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import Pagination from '../../components/Pagination';
 import StudyRecordFields, { type CategoryOption } from '../../components/StudyRecordFields';
 import AppLayout from '../../layouts/AppLayout';
+import { formatDuration } from '../../lib/duration';
 import type { Paginator } from '../../types/pagination';
 
 interface StudyRecord {
@@ -19,16 +20,6 @@ interface Props {
     studyRecords: Paginator<StudyRecord>;
     categories: CategoryOption[];
     today: string;
-}
-
-function formatDuration(minutes: number) {
-    const hours = Math.floor(minutes / 60);
-    const rest = minutes % 60;
-    if (hours === 0) {
-        return `${rest}分`;
-    }
-
-    return rest === 0 ? `${hours}時間` : `${hours}時間${rest}分`;
 }
 
 function StoreForm({
