@@ -17,7 +17,7 @@ export default function AppLayout({ title, children }: { title: string; children
             <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-zinc-800 bg-zinc-900 px-6 py-4">
                 <nav className="flex items-center gap-4 text-sm">
                     {navigation.map((item) => {
-                        const current = item.href === '/' ? url === '/' : url.startsWith(item.href);
+                        const current = item.href === '/' ? url.split('?')[0] === '/' : url.startsWith(item.href);
 
                         return (
                             <Link

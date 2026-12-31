@@ -11,17 +11,18 @@ import (
 )
 
 type Services struct {
-	CreateUser        *usecase.CreateUser
-	CreateCategory    *usecase.CreateCategory
-	ListCategories    *usecase.ListCategories
-	GetCategory       *usecase.GetCategory
-	UpdateCategory    *usecase.UpdateCategory
-	DeleteCategory    *usecase.DeleteCategory
-	ListStudyRecords  *usecase.ListStudyRecords
-	CreateStudyRecord *usecase.CreateStudyRecord
-	GetStudyRecord    *usecase.GetStudyRecord
-	UpdateStudyRecord *usecase.UpdateStudyRecord
-	DeleteStudyRecord *usecase.DeleteStudyRecord
+	CreateUser         *usecase.CreateUser
+	CreateCategory     *usecase.CreateCategory
+	ListCategories     *usecase.ListCategories
+	GetCategory        *usecase.GetCategory
+	UpdateCategory     *usecase.UpdateCategory
+	DeleteCategory     *usecase.DeleteCategory
+	ListStudyRecords   *usecase.ListStudyRecords
+	CreateStudyRecord  *usecase.CreateStudyRecord
+	GetStudyRecord     *usecase.GetStudyRecord
+	UpdateStudyRecord  *usecase.UpdateStudyRecord
+	DeleteStudyRecord  *usecase.DeleteStudyRecord
+	SummarizeStudyTime *usecase.SummarizeStudyTime
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -48,7 +49,8 @@ func New(env *config.Env, app *laravel.App) Services {
 			infrastructure.CategoryRepository{},
 			infrastructure.Clock{},
 		),
-		DeleteStudyRecord: usecase.NewDeleteStudyRecord(infrastructure.StudyRecordRepository{}),
+		DeleteStudyRecord:  usecase.NewDeleteStudyRecord(infrastructure.StudyRecordRepository{}),
+		SummarizeStudyTime: usecase.NewSummarizeStudyTime(infrastructure.StudyTimeQuery{}, infrastructure.Clock{}),
 	}
 }
 
