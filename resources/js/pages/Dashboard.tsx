@@ -44,8 +44,8 @@ function parseDate(value: string) {
     return { year, month, day, weekday: weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] };
 }
 
-function periodUrl(period: StudyTime['period'], date: string) {
-    return `/?period=${period}&date=${date}`;
+function periodUrl(period: StudyTime['period'], date: string | null) {
+    return date === null ? `/?period=${period}` : `/?period=${period}&date=${date}`;
 }
 
 function heading(studyTime: StudyTime) {
@@ -154,6 +154,8 @@ function BarChart({ studyTime }: { studyTime: StudyTime }) {
 
 export default function Dashboard({ studyTime }: { studyTime: StudyTime }) {
     const unit = studyTime.period === 'week' ? '週' : '月';
+    // 今の期間の初日を渡すと、切り替え先が今日を含まない週や月になることがあるため
+    const switchDate = studyTime.next === null ? null : studyTime.start;
 
     return (
         <AppLayout title="ダッシュボード">
@@ -161,7 +163,7 @@ export default function Dashboard({ studyTime }: { studyTime: StudyTime }) {
                 {periods.map(({ period, label }) => (
                     <Link
                         key={period}
-                        href={periodUrl(period, studyTime.start)}
+                        href={periodUrl(period, switchDate)}
                         aria-current={studyTime.period === period ? 'page' : undefined}
                         preserveScroll
                         only={['studyTime']}
