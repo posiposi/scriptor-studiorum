@@ -20,7 +20,8 @@ interface Props {
     errors: Partial<Record<keyof StudyRecordValues, string>>;
 }
 
-const inputClassName = 'rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 aria-invalid:border-red-400';
+const inputClassName =
+    'w-full min-w-0 rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 aria-invalid:border-red-400';
 
 function Field({
     id,
@@ -36,7 +37,7 @@ function Field({
     children: ReactNode;
 }) {
     return (
-        <div className="grid gap-1.5">
+        <div className="grid min-w-0 gap-1.5">
             <label htmlFor={id} className="text-sm font-medium">
                 {label}
                 {optional && <span className="ml-2 text-xs text-zinc-400">任意</span>}
