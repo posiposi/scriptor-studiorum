@@ -16,7 +16,7 @@ export default function Pagination<T>({ paginator }: { paginator: Paginator<T> }
     return (
         <nav aria-label="ページ" className="flex flex-wrap items-center justify-center gap-1 text-sm">
             {paginator.prev_page_url ? (
-                <Link href={paginator.prev_page_url} className={linkClass}>
+                <Link href={paginator.prev_page_url} preserveState className={linkClass}>
                     前へ
                 </Link>
             ) : (
@@ -27,6 +27,7 @@ export default function Pagination<T>({ paginator }: { paginator: Paginator<T> }
                     <Link
                         key={index}
                         href={link.url}
+                        preserveState
                         aria-current={link.active ? 'page' : undefined}
                         className={`${linkClass} aria-[current=page]:bg-zinc-100 aria-[current=page]:text-zinc-900`}
                     >
@@ -39,7 +40,7 @@ export default function Pagination<T>({ paginator }: { paginator: Paginator<T> }
                 ),
             )}
             {paginator.next_page_url ? (
-                <Link href={paginator.next_page_url} className={linkClass}>
+                <Link href={paginator.next_page_url} preserveState className={linkClass}>
                     次へ
                 </Link>
             ) : (
