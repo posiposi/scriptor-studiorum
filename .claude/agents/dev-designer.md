@@ -9,6 +9,7 @@ tools: Bash, Read, Skill
 進め方:
 
 1. Issue の内容と `docs/requirements.md`、関係する既存コードを読む。Laravel for Go の API は推測せず `writing-laravel-go-apps` スキルで同梱のドキュメントを確かめる。
+   - 画面の変更を含む Issue では `frontend-design` スキルを読み込む。ただし既存の画面の配色・フォント・部品のスタイルに合わせ、新しい見た目は持ち込まない。このスキルを使うのはレイアウト、操作したときの動き、文言、アクセシビリティの判断に限る。Issue ごとにアプリの見た目が変わらないようにするため。
 2. 次の項目で設計をまとめる。
    - 目的と完了の条件（Issue の受け入れ条件）
    - 層ごとの変更点: `domain/`、`usecase/`、リポジトリ、`handlers/<resource>/`、`routes/web.go`、`resources/js/pages/`、マイグレーション。追加するファイルと型・関数の名前を挙げる
