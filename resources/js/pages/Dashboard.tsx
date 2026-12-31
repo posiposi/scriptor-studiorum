@@ -102,6 +102,21 @@ function bars(studyTime: StudyTime): Bar[] {
     });
 }
 
+function BarDuration({ minutes }: { minutes: number }) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    if (hours === 0 || rest === 0) {
+        return formatDuration(minutes);
+    }
+
+    return (
+        <>
+            <span className="block sm:inline">{hours}時間</span>
+            <span className="block sm:inline">{rest}分</span>
+        </>
+    );
+}
+
 function BarChart({ studyTime }: { studyTime: StudyTime }) {
     const items = bars(studyTime);
     const max = Math.max(...items.map((item) => item.minutes));
@@ -115,8 +130,11 @@ function BarChart({ studyTime }: { studyTime: StudyTime }) {
                 {items.map((item) => (
                     <li key={item.key} className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center text-xs">
                         <span className="sr-only">{item.description}</span>
-                        <span aria-hidden="true" className="break-keep text-zinc-400">
-                            {formatDuration(item.minutes)}
+                        <span
+                            aria-hidden="true"
+                            className="flex min-h-8 flex-col justify-end break-keep text-zinc-400 sm:block sm:min-h-0"
+                        >
+                            <BarDuration minutes={item.minutes} />
                         </span>
                         <div aria-hidden="true" className="flex h-48 w-full items-end">
                             <div
